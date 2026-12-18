@@ -17,8 +17,8 @@ The site is not published by this preview command. The repository's GitHub Pages
 - [ ] Under Data collection and modification → Data streams, add a **Web** stream. Use `https://chase-seibert.github.io/strength-training/` as the website URL and name it Lift Chase website. Reuse an existing matching web stream if one exists.
 - [ ] Copy the **Measurement ID** (`G-…`) from the web stream into `assets/analytics-config.js` as `window.LIFT_CHASE_GA4_ID`. The ID is public; never put an API secret in the site.
 - [ ] Review Enhanced Measurement in the stream. Start with page views and disable additional automatic events unless needed, particularly outbound links and URL query collection. Review Google signals, advertising personalization, data retention and access settings. The site integration disables advertising signals.
-- [ ] Review the website privacy notice and applicable consent requirements before publishing. The site requests opt-in before loading Google’s tag and offers a footer setting to withdraw consent.
-- [ ] Preview with `make site-serve`, then publish through the GitHub Pages workflow. Confirm the tag loads only after opting in, and check GA4 Realtime after visiting the published site. Google notes collection may take up to 30 minutes to start.
-- [ ] Verify decline and withdrawal, page navigation and the correct property in Realtime. Avoid sending personal information or sensitive workout data to Google.
+- [ ] Review the website privacy notice and applicable consent requirements before publishing. The site loads Google’s tag by default and offers a footer control to disable it. Previous opt-outs are respected.
+- [ ] Preview with `make site-serve`, then publish through the GitHub Pages workflow. Confirm the tag loads by default, and check GA4 Realtime after visiting the published site. Google notes collection may take up to 30 minutes to start.
+- [ ] Verify the footer opt-out, page navigation and the correct property in Realtime. Avoid sending personal information or sensitive workout data to Google.
 
 Google’s [GA4 setup guide](https://support.google.com/analytics/answer/14183469) explains property and web stream creation. This integration measures the website only; it does not change the iOS app’s analytics.
