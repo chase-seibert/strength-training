@@ -52,7 +52,7 @@ struct OnboardingView: View {
           .font(.system(size: 38, weight: .bold))
           .foregroundStyle(Theme.coral)
         VStack(alignment: .leading, spacing: 10) {
-          SectionEyebrow(text: "Welcome to StrengthLog")
+          SectionEyebrow(text: "Welcome to Lift Chase")
             .foregroundStyle(.white.opacity(0.62))
           Text("Build strength,\ntogether.")
             .font(.system(size: 43, weight: .bold, design: .rounded))

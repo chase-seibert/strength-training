@@ -251,17 +251,24 @@ private actor AnalyticsQueueStore {
   let config: AnalyticsConfiguration
   let fileURL: URL
   var queue = AnalyticsQueue()
+  private var sharingEnabled: Bool
+  private var generation = 0
+  private var activeFlush: Task<Void, Never>?
 
-  init(config: AnalyticsConfiguration) {
+  init(config: AnalyticsConfiguration, usesDistributionPrivacySettings: Bool, sharingEnabled: Bool) {
     self.config = config
+    self.sharingEnabled = sharingEnabled
     let root =
       (try? FileManager.default.url(
         for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
       ?? FileManager.default.temporaryDirectory
     let directory = root.appendingPathComponent("Analytics", isDirectory: true)
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    fileURL = directory.appendingPathComponent("queue.json")
-    if let data = try? Data(contentsOf: fileURL),
+    fileURL = directory.appendingPathComponent(
+      usesDistributionPrivacySettings ? "consented-\(config.audience.rawValue).json" : "queue.json")
+    if !sharingEnabled {
+      try? FileManager.default.removeItem(at: fileURL)
+    } else if let data = try? Data(contentsOf: fileURL),
       let decoded = try? JSONDecoder.analytics.decode(AnalyticsQueue.self, from: data)
     {
       queue = decoded
@@ -269,8 +276,19 @@ private actor AnalyticsQueueStore {
     Self.excludeFromBackup(directory)
   }
 
-  func enqueue(_ event: AnalyticsEvent) {
-    guard !queue.stopLogging else { return }
+  func setSharingEnabled(_ enabled: Bool, generation: Int) {
+    guard generation > self.generation else { return }
+    self.generation = generation
+    sharingEnabled = enabled
+    guard !enabled else { return }
+    activeFlush?.cancel()
+    activeFlush = nil
+    queue = AnalyticsQueue()
+    try? FileManager.default.removeItem(at: fileURL)
+  }
+
+  func enqueue(_ event: AnalyticsEvent, generation: Int) {
+    guard sharingEnabled, generation == self.generation, !queue.stopLogging else { return }
     queue.events.append(event)
     queue.recent.append(event)
     queue.recent = Array(queue.recent.suffix(100))
@@ -280,8 +298,18 @@ private actor AnalyticsQueueStore {
 
   func snapshot() -> AnalyticsQueue { queue }
 
-  func flush() async {
-    guard !queue.stopLogging, Date() >= (queue.nextRetryAt ?? .distantPast) else { return }
+  func flush(generation: Int) async {
+    guard sharingEnabled, generation == self.generation, activeFlush == nil else { return }
+    let task = Task { await flushNext(generation: generation) }
+    activeFlush = task
+    await task.value
+    if generation == self.generation { activeFlush = nil }
+  }
+
+  private func flushNext(generation: Int) async {
+    guard sharingEnabled, generation == self.generation, !Task.isCancelled,
+      !queue.stopLogging, Date() >= (queue.nextRetryAt ?? .distantPast)
+    else { return }
     guard !queue.events.isEmpty else { return }
     if queue.prepared == nil { prepareBatch() }
     guard let batch = queue.prepared else { return }
@@ -297,6 +325,7 @@ private actor AnalyticsQueueStore {
     request.setValue(batch.signature, forHTTPHeaderField: "X-App-Analytics-Signature")
     do {
       let (data, response) = try await URLSession.shared.data(for: request)
+      guard sharingEnabled, generation == self.generation, !Task.isCancelled else { return }
       guard let response = response as? HTTPURLResponse else {
         scheduleRetry()
         return
@@ -333,7 +362,7 @@ private actor AnalyticsQueueStore {
         }
         if !queue.events.isEmpty {
           persist()
-          await flush()
+          await flushNext(generation: generation)
         } else {
           persist()
         }
@@ -345,7 +374,10 @@ private actor AnalyticsQueueStore {
       } else {
         scheduleRetry(serverDelay: Self.retryAfter(response))
       }
-    } catch { scheduleRetry() }
+    } catch {
+      guard sharingEnabled, generation == self.generation, !Task.isCancelled else { return }
+      scheduleRetry()
+    }
   }
 
   private func prepareBatch() {
@@ -494,33 +526,76 @@ extension JSONDecoder {
 @Observable @MainActor
 final class AnalyticsClient {
   static let shared = AnalyticsClient()
+  private static let sharingKey = "analyticsProductUsageOptIn"
   let configuration: AnalyticsConfiguration?
   private let store: AnalyticsQueueStore?
+  private let usesDistributionPrivacySettings: Bool
+  private var generation = 0
+  private(set) var isSharingEnabled: Bool
+  private(set) var isUpdatingSharing = false
   private(set) var diagnostics = AnalyticsQueue()
+
+  var offersSharingSetting: Bool { configuration != nil && usesDistributionPrivacySettings }
 
   init(
     configuration: AnalyticsConfiguration? = AnalyticsConfiguration(
       values: Bundle.main.infoDictionary ?? [:])
   ) {
     self.configuration = configuration
-    self.store = configuration.map(AnalyticsQueueStore.init(config:))
+    #if DEBUG
+      let usesDistributionPrivacySettings =
+        configuration?.audience == .beta || configuration?.audience == .production
+    #else
+      let usesDistributionPrivacySettings = true
+    #endif
+    let sharingEnabled = !usesDistributionPrivacySettings
+      || (UserDefaults.standard.object(forKey: Self.sharingKey) as? Bool ?? true)
+    self.usesDistributionPrivacySettings = usesDistributionPrivacySettings
+    self.isSharingEnabled = sharingEnabled
+    self.store = configuration.map {
+      AnalyticsQueueStore(
+        config: $0, usesDistributionPrivacySettings: usesDistributionPrivacySettings,
+        sharingEnabled: sharingEnabled)
+    }
     Task { await refresh() }
   }
 
-  func track(_ type: AnalyticsEventType, _ properties: [String: StringOrNumber] = [:]) {
-    guard let configuration, let store else { return }
-    let event = AnalyticsEvent(type, audience: configuration.audience, properties: properties)
+  func setSharingEnabled(_ enabled: Bool) {
+    guard offersSharingSetting, let store, enabled != isSharingEnabled, !isUpdatingSharing else {
+      return
+    }
+    isUpdatingSharing = true
+    isSharingEnabled = enabled
+    UserDefaults.standard.set(enabled, forKey: Self.sharingKey)
+    generation += 1
+    let generation = generation
     Task {
-      await store.enqueue(event)
-      await store.flush()
+      await store.setSharingEnabled(enabled, generation: generation)
+      await refresh()
+      isUpdatingSharing = false
+    }
+  }
+
+  func track(_ type: AnalyticsEventType, _ properties: [String: StringOrNumber] = [:]) {
+    guard let configuration, let store, isSharingEnabled, !isUpdatingSharing else { return }
+    // Distribution analytics measures feature usage without the user's workout contents.
+    if usesDistributionPrivacySettings && type == .healthKitExportSettingChanged { return }
+    let event = AnalyticsEvent(
+      type, audience: configuration.audience,
+      properties: usesDistributionPrivacySettings ? [:] : properties)
+    let generation = generation
+    Task {
+      await store.enqueue(event, generation: generation)
+      await store.flush(generation: generation)
       await refresh()
     }
   }
 
   func refresh() async { diagnostics = await store?.snapshot() ?? AnalyticsQueue() }
   func uploadNow() {
+    let generation = generation
     Task {
-      await store?.flush()
+      await store?.flush(generation: generation)
       await refresh()
     }
   }

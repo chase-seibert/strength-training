@@ -103,7 +103,7 @@ enum KidsWatchCloudStore {
       return share
     }
     let share = CKShare(rootRecord: root)
-    share[CKShare.SystemFieldKey.title] = "StrengthLog for \(name)" as CKRecordValue
+    share[CKShare.SystemFieldKey.title] = "Lift Chase for \(name)" as CKRecordValue
     share.publicPermission = .none
     _ = try await database.modifyRecords(saving: [root, share], deleting: [])
     return share

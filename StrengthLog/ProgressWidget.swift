@@ -45,7 +45,7 @@ struct ProgressWidget: Widget {
     ) { entry in
       ProgressWidgetView(entry: entry)
     }
-    .configurationDisplayName("StrengthLog")
+    .configurationDisplayName("Lift Chase")
     .description("Weekly training volume and recent workouts with personal records.")
     .supportedFamilies([.systemMedium, .systemLarge])
     .contentMarginsDisabled()
@@ -66,7 +66,7 @@ private struct ProgressWidgetView: View {
         content(snapshot)
       } else {
         unavailable(
-          message: "Open StrengthLog to load progress",
+          message: "Open Lift Chase to load progress",
           detail: "Your workout data stays on your iPhone.")
       }
     }
@@ -79,7 +79,7 @@ private struct ProgressWidgetView: View {
     let history = Array(snapshot.history(asOf: entry.date).prefix(3))
     return VStack(alignment: .leading, spacing: isLarge ? 7 : 4) {
       HStack(alignment: .firstTextBaseline) {
-        Text("StrengthLog").font(.headline)
+        Text("Lift Chase").font(.headline)
         Spacer(minLength: 4)
         Text("Updated \(snapshot.generatedAt, style: .time)")
           .font(.caption2)

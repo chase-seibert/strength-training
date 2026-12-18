@@ -135,6 +135,45 @@ struct SettingsView: View {
         LabeledContent("Catalog", value: "Free Exercise DB")
         LabeledContent("Exercises", value: "\(exerciseCount)")
         NavigationLink("Data source notes") { ResearchSummaryView() }
+        Link(
+          "Privacy Policy",
+          destination: URL(
+            string: "https://chase-seibert.github.io/strength-training/privacy.html")!
+        )
+      }
+      .listRowBackground(Theme.coachCard)
+
+      if analyticsClient.offersSharingSetting {
+        Section {
+          Toggle(
+            "Share usage analytics",
+            isOn: Binding(
+              get: { analyticsClient.isSharingEnabled },
+              set: { analyticsClient.setSharingEnabled($0) }
+            )
+          )
+          .disabled(analyticsClient.isUpdatingSharing)
+        } header: {
+          Text("Privacy")
+        } footer: {
+          Text(
+            "Help improve Lift Chase by sharing which features you use and when. This is optional and you can turn it off anytime."
+          )
+        }
+        .listRowBackground(Theme.coachCard)
+      }
+
+      Section {
+        NavigationLink {
+          TipView()
+        } label: {
+          Label("Leave a tip", systemImage: "heart")
+        }
+        .accessibilityIdentifier("leave-a-tip")
+      } header: {
+        Text("Support Lift Chase")
+      } footer: {
+        Text("If Lift Chase is useful to you, you can leave an optional one-time tip.")
       }
       .listRowBackground(Theme.coachCard)
 
@@ -877,7 +916,7 @@ struct ResearchSummaryView: View {
     List {
       Section("Bundled source") {
         Text(
-          "Free Exercise DB provides 800+ public-domain exercises, instructions, muscle and equipment metadata, and two-pose imagery. StrengthLog ships a compact derived catalog and phone-optimized images for fully offline use."
+          "Free Exercise DB provides 800+ public-domain exercises, instructions, muscle and equipment metadata, and two-pose imagery. Lift Chase ships a compact derived catalog and phone-optimized images for fully offline use."
         )
       }
       Section("Why this source") {

@@ -135,7 +135,7 @@ enum ProgressWidgetSnapshotStore {
       case .appGroupUnavailable:
         "The shared Progress widget container is unavailable. Check App Group signing and try again."
       case .unsupportedVersion(let version):
-        "The Progress widget snapshot uses unsupported version \(version). Open StrengthLog to refresh it."
+        "The Progress widget snapshot uses unsupported version \(version). Open Lift Chase to refresh it."
       }
     }
   }

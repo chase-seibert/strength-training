@@ -1,0 +1,3 @@
+// The app target inherits the local analytics endpoint and app-scoped key.
+ANALYTICS_ENABLED = YES
+ANALYTICS_AUDIENCE = production

@@ -38,7 +38,7 @@ struct RoutineShortcutEntityQuery: EntityQuery {
 
 struct StartRoutineIntent: AppIntent {
   static let title: LocalizedStringResource = "Start Routine"
-  static let description = IntentDescription("Start a saved StrengthLog routine.")
+  static let description = IntentDescription("Start a saved Lift Chase routine.")
   static var openAppWhenRun: Bool { true }
 
   @Parameter(title: "Routine") var routine: RoutineShortcutEntity
@@ -68,7 +68,7 @@ enum RoutineShortcutError: LocalizedError {
   case unavailable
 
   var errorDescription: String? {
-    "That routine is no longer available or can’t be started. Open StrengthLog to choose another routine."
+    "That routine is no longer available or can’t be started. Open Lift Chase to choose another routine."
   }
 }
 

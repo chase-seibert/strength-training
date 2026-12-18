@@ -130,6 +130,7 @@ enum LiftCoachNarrator {
   static func generate(_ facts: LiftCoachFacts, provider: LiftCoachProvider) async throws
     -> LiftCoachStructuredResponse?
   {
+    #if DEBUG
     switch provider {
     case .deterministic:
       return nil
@@ -138,6 +139,9 @@ enum LiftCoachNarrator {
     case .openAI:
       return try await openAIResponse(facts)
     }
+    #else
+      throw LiftCoachError.modelUnavailable("Lift Coach is unavailable in this build.")
+    #endif
   }
 
   private static func onDeviceResponse(_ facts: LiftCoachFacts) async throws
@@ -162,6 +166,7 @@ enum LiftCoachNarrator {
       "On-device coaching requires a supported Apple Intelligence device and iOS 26 or later.")
   }
 
+  #if DEBUG
   private static func openAIResponse(_ facts: LiftCoachFacts) async throws
     -> LiftCoachStructuredResponse
   {
@@ -242,6 +247,7 @@ enum LiftCoachNarrator {
     let decoded = try decoder.decode(LiftCoachStructuredResponse.self, from: data)
     return try validate(decoded, against: facts)
   }
+  #endif
 
   private static func validate(
     _ response: LiftCoachStructuredResponse, against facts: LiftCoachFacts

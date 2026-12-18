@@ -49,3 +49,16 @@ Before enabling a build, provision and confirm the namespace slug, stable app
 slug, endpoint, key ID/secret, audience, and production consent/opt-out policy.
 An app-bundled HMAC key can be extracted, so it must be app-scoped, revocable,
 and rotatable.
+
+## TestFlight and App Store builds
+
+The first TestFlight archive uses the `beta` audience. In distribution builds
+with a valid configuration, Settings → Privacy → Share usage analytics lets a
+user turn sharing on or off. It defaults on when no preference has been saved.
+An explicit choice is retained across launches. Distribution events include app and event metadata
+and the action type. They omit event properties and the Apple Health setting
+event. The privacy manifest declares Product Interaction for Analytics.
+Development queues and distribution queues use separate files. Turning off
+sharing cancels pending uploads and clears the distribution queue for the
+current audience. Data already received by the service follows its retention
+policy.

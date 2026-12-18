@@ -52,6 +52,31 @@ final class WorkoutNavigationUITests: XCTestCase {
     XCTAssertTrue(app.switches["apple-health-workout-export-toggle"].exists)
   }
 
+  func testSettingsOffersOptionalTips() {
+    app.tabBars.buttons["Settings"].tap()
+    let tipLink = app.buttons["leave-a-tip"]
+    for _ in 0..<8 {
+      if tipLink.isHittable { break }
+      app.swipeUp()
+    }
+    XCTAssertTrue(tipLink.waitForExistence(timeout: 5))
+    tipLink.tap()
+    XCTAssertTrue(app.navigationBars["Leave a tip"].waitForExistence(timeout: 5))
+    XCTAssertTrue(
+      app.staticTexts["Tips are optional one-time purchases. All Lift Chase features remain free."]
+        .exists)
+    let largeTip = app.buttons["tip-com.cseibert.StrengthLog.tip.large"]
+    if largeTip.waitForExistence(timeout: 45),
+      app.buttons["tip-com.cseibert.StrengthLog.tip.medium"].exists,
+      app.buttons["tip-com.cseibert.StrengthLog.tip.small"].exists
+    {
+      let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      screenshot.name = "lift-chase-tip-review"
+      screenshot.lifetime = .keepAlways
+      add(screenshot)
+    }
+  }
+
   func testRoutineRestTimerCanBeConfigured() {
     app.tabBars.buttons["Routines"].tap()
     app.staticTexts["Basic Workout"].tap()

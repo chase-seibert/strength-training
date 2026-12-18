@@ -103,6 +103,7 @@ struct StrengthLogApp: App {
   @UIApplicationDelegateAdaptor(KidsWatchShareApplicationDelegate.self) private var appDelegate
   @State private var importCoordinator = HevyImportCoordinator()
   @State private var analyticsClient = AnalyticsClient.shared
+  @State private var tipStore = TipStore()
   @State private var storageError: String?
   @State private var retentionError: String?
   @State private var widgetError: String?
@@ -212,11 +213,13 @@ struct StrengthLogApp: App {
       AppRootView()
         .environment(importCoordinator)
         .environment(analyticsClient)
+        .environment(tipStore)
+        .task { await tipStore.observeTransactions() }
         .onOpenURL { importCoordinator.open($0) }
         .onReceive(NotificationCenter.default.publisher(for: .progressWidgetPublicationFailed)) {
           notification in
           widgetError =
-            notification.object as? String ?? "Open StrengthLog to retry the widget refresh."
+            notification.object as? String ?? "Open Lift Chase to retry the widget refresh."
         }
         .alert(
           "Couldn’t update exercise data",

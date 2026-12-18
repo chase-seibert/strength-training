@@ -13,6 +13,12 @@ UI_DERIVED_DATA ?= build-ui-tests
 APP_STORE_SCREENSHOT_OUTPUT ?= site/assets/screenshots
 APP_STORE_SCREENSHOT_RESULTS ?= build/app-store-screenshots-$(shell date -u +%Y%m%dT%H%M%SZ).xcresult
 APP_STORE_SCREENSHOT_DESTINATION ?= $(SIM_DESTINATION)
+APP_STORE_ARCHIVE ?= $(CURDIR)/build/app-store/LiftChase-$(APP_STORE_VERSION)-$(APP_STORE_BUILD).xcarchive
+APP_STORE_EXPORT ?= $(CURDIR)/build/app-store/export
+APP_STORE_VERSION ?= 1.0
+APP_STORE_BUILD ?= 1
+APP_STORE_CONFIG ?= Config/AppStoreRelease.xcconfig
+APP_STORE_PROVISIONING_FLAGS ?=
 GENERIC_SIM_DESTINATION := generic/platform=iOS Simulator
 
 DEVICE_ID ?= 00008150-000E41422E40401C
@@ -29,6 +35,29 @@ metal-setup:
 build: sim-build
 
 run: sim-launch
+
+.PHONY: app-store-archive app-store-export
+
+app-store-archive:
+	XCODE_XCCONFIG_FILE="$(CURDIR)/$(APP_STORE_CONFIG)" xcodebuild \
+	  -project $(PROJECT) \
+	  -scheme $(SCHEME) \
+	  -configuration Release \
+	  -destination 'generic/platform=iOS' \
+	  -derivedDataPath build-app-store \
+	  -archivePath "$(APP_STORE_ARCHIVE)" \
+	  $(APP_STORE_PROVISIONING_FLAGS) \
+	  DEVELOPMENT_TEAM=$(DEVELOPMENT_TEAM) \
+	  MARKETING_VERSION=$(APP_STORE_VERSION) \
+	  CURRENT_PROJECT_VERSION=$(APP_STORE_BUILD) \
+	  archive
+
+app-store-export:
+	xcodebuild -exportArchive \
+	  -archivePath "$(APP_STORE_ARCHIVE)" \
+	  -exportPath "$(APP_STORE_EXPORT)" \
+	  -exportOptionsPlist Config/AppStoreExportOptions.plist \
+	  $(APP_STORE_PROVISIONING_FLAGS)
 
 format:
 	xcrun swift-format format --in-place --recursive StrengthLog StrengthLogUITests KidsWatch
@@ -112,7 +141,7 @@ sim-launch: sim-build
 	  else \
 	    echo "Simulator.app is not installed in this Xcode; continuing with simctl."; \
 	  fi; \
-	  xcrun simctl install "$$UDID" "$(DERIVED_DATA)/Build/Products/Debug-iphonesimulator/$(APP_NAME).app"; \
+	xcrun simctl install "$$UDID" "$(DERIVED_DATA)/Build/Products/$(CONFIGURATION)-iphonesimulator/$(APP_NAME).app"; \
 	xcrun simctl launch "$$UDID" $(BUNDLE_ID)
 
 rep-counting-ui-test:
@@ -316,7 +345,7 @@ phone-build:
 	  build
 
 phone-install:
-	xcrun devicectl device install app --device $(DEVICE_ID) "$(DERIVED_DATA)/Build/Products/Debug-iphoneos/$(APP_NAME).app"
+	xcrun devicectl device install app --device $(DEVICE_ID) "$(DERIVED_DATA)/Build/Products/$(CONFIGURATION)-iphoneos/$(APP_NAME).app"
 
 phone-launch:
 	xcrun devicectl device process launch --device $(DEVICE_ID) --terminate-existing $(BUNDLE_ID)
