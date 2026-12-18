@@ -816,7 +816,7 @@ struct ActiveWorkoutView: View {
         let participant = exercise.participants.first(where: {
           $0.participantName.caseInsensitiveCompare(name) == .orderedSame
         }),
-        let set = participant.nextSetToComplete
+        let set = participant.orderedSets.first(where: { !$0.isSkipped && !$0.isCompleted })
       else { return nil }
       return set.target(for: exercise.unit)
     }
@@ -851,8 +851,9 @@ struct ActiveWorkoutView: View {
 
     for (participant, completedCount) in zip(participants, completedCounts) {
       guard completedCount < targetCompletedCount else { continue }
-      if let nextSet = participant.nextSetToComplete {
-        participant.selectedSetID = nil
+      if let nextSet = participant.sets.filter({ !$0.isSkipped && !$0.isCompleted })
+        .min(by: { $0.sortOrder < $1.sortOrder })
+      {
         #if DEBUG
           WorkoutPerformanceProbe.shared.expect(nextSet)
         #endif
@@ -1073,6 +1074,7 @@ struct ActiveWorkoutView: View {
       total: orderedExercises.count,
       isCurrentExercise: currentExerciseLog?.id == exercise.id,
       usesSinglePersonHorizontalLayout: visiblePeople.count == 1,
+      onSelect: { currentExerciseID = exercise.id },
       onAdvance: { jumpExercise(after: exercise, by: 1) },
       onOpenExercise: {
         detailExercise = exercise.masterExercise
@@ -1577,6 +1579,7 @@ struct ActiveExerciseCard: View {
   let total: Int
   let isCurrentExercise: Bool
   let usesSinglePersonHorizontalLayout: Bool
+  let onSelect: () -> Void
   let onAdvance: () -> Void
   let onOpenExercise: () -> Void
   let onStartExerciseTimer: (Int) -> Void
@@ -1613,7 +1616,7 @@ struct ActiveExerciseCard: View {
 
   private var nextTimedTargets: [Int] {
     visibleLogs.compactMap { participant in
-      guard let set = participant.nextSetToComplete
+      guard let set = participant.orderedSets.first(where: { !$0.isSkipped && !$0.isCompleted })
       else { return nil }
       return set.target(for: exercise.unit)
     }
@@ -1802,10 +1805,13 @@ struct ActiveExerciseCard: View {
       Theme.coachCard,
       in: RoundedRectangle(cornerRadius: 20, style: .continuous)
     )
+    .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    .onTapGesture(perform: onSelect)
     .overlay {
       if isCurrentExercise {
         RoundedRectangle(cornerRadius: 20, style: .continuous)
           .strokeBorder(Theme.activeExerciseOutline, lineWidth: 1)
+          .allowsHitTesting(false)
       }
     }
     .onAppear(perform: equalizeSetCounts)
@@ -2019,8 +2025,7 @@ struct ActiveExerciseCard: View {
       Image(systemName: "arrow.down")
         .font(.title3.weight(.semibold))
         .foregroundStyle(
-          canAdvance ? Theme.primaryActionForeground : Theme.coachSecondary.opacity(0.5)
-        )
+          canAdvance ? Theme.primaryActionForeground : Theme.coachSecondary.opacity(0.5))
         .frame(width: 36, height: 36)
         .background(
           canAdvance ? Theme.primaryAction : Theme.coachInset,
@@ -2470,7 +2475,6 @@ struct SinglePersonSetCompletionGrid: View {
     let sets = activeSets
     let rows = itemRows
     let enabled = participant.completionToggleAvailability
-    let activeSetID = participant.activeSet?.id
     VStack(alignment: .leading, spacing: 4) {
       ForEach(rows.indices, id: \.self) { rowIndex in
         HStack(spacing: 4) {
@@ -2484,7 +2488,6 @@ struct SinglePersonSetCompletionGrid: View {
                 colorHex: colorHex,
                 size: 36,
                 onSetCompleted: onSetCompleted,
-                isActive: sets[itemIndex].id == activeSetID,
                 completionIsEnabled: enabled[sets[itemIndex].id] ?? false)
             } else {
               ParticipantSetOptionsMenu(
@@ -2527,7 +2530,6 @@ struct ParticipantSetCompletionGrid: View {
   var body: some View {
     let rows = completionRows
     let enabled = participant.completionToggleAvailability
-    let activeSetID = participant.activeSet?.id
     VStack(alignment: .leading, spacing: 4) {
       ForEach(rows.indices, id: \.self) { rowIndex in
         HStack(spacing: 4) {
@@ -2540,22 +2542,11 @@ struct ParticipantSetCompletionGrid: View {
               colorHex: colorHex,
               size: 36,
               onSetCompleted: onSetCompleted,
-              isActive: indexedSet.element.id == activeSetID,
               completionIsEnabled: enabled[indexedSet.element.id] ?? false)
           }
         }
       }
     }
-  }
-}
-
-private struct SetBorderHitShape: Shape {
-  func path(in rect: CGRect) -> Path {
-    var path = Path()
-    path.addRoundedRect(in: rect, cornerSize: CGSize(width: 8, height: 8))
-    path.addRoundedRect(
-      in: rect.insetBy(dx: 5, dy: 5), cornerSize: CGSize(width: 4, height: 4))
-    return path
   }
 }
 
@@ -2569,7 +2560,6 @@ struct SetCompletionButton: View {
   let colorHex: String
   let size: CGFloat
   let onSetCompleted: () -> Void
-  let isActive: Bool
   var completionIsEnabled: Bool? = nil
 
   var body: some View {
@@ -2622,25 +2612,7 @@ struct SetCompletionButton: View {
     .accessibilityLabel(
       set.isCompleted
         ? "Remove completed \(exerciseName) set \(setNumber)"
-        : "Complete \(exerciseName) set \(setNumber)"
-    )
-    .accessibilityValue(isActive ? "Active set" : "")
-    .accessibilityAction(named: "Select set") {
-      participant.selectSet(set)
-      scheduleWorkoutSave()
-    }
-    .overlay {
-      Button {
-        participant.selectSet(set)
-        scheduleWorkoutSave()
-      } label: {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-          .strokeBorder(isActive ? Theme.activeExerciseOutline : .clear, lineWidth: 2)
-          .contentShape(SetBorderHitShape(), eoFill: true)
-      }
-      .buttonStyle(.plain)
-      .accessibilityHidden(true)
-    }
+        : "Complete \(exerciseName) set \(setNumber)")
   }
 
   private func toggleCompletion() {

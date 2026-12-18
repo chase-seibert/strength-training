@@ -10,7 +10,7 @@ final class WorkoutNavigationUITests: XCTestCase {
     app.launch()
   }
 
-  func testSetBorderSelectsWithoutCompleting() {
+  func testExerciseTileBackgroundSelectsExercise() {
     app.terminate()
     app.launchArguments = [
       "-basicWorkoutFixture", "-activeWorkoutFixture", "-activeWorkoutOnePersonFixture",
@@ -18,30 +18,30 @@ final class WorkoutNavigationUITests: XCTestCase {
     ]
     app.launch()
 
-    let first = app.buttons.matching(
-      NSPredicate(format: "label == %@", "Complete Bench Press set 1")
-    ).firstMatch
-    let second = app.buttons.matching(
-      NSPredicate(format: "label == %@", "Complete Bench Press set 2")
-    ).firstMatch
-    XCTAssertTrue(first.waitForExistence(timeout: 5))
-    XCTAssertTrue(second.exists)
-    second.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.5)).tap()
-    XCTAssertEqual(second.value as? String, "Active set")
-    XCTAssertEqual(first.label, "Complete Bench Press set 1")
-    XCTAssertEqual(second.label, "Complete Bench Press set 2")
-
+    let history = app.buttons["exercise-history-Barbell Back Squat"]
+    XCTAssertTrue(history.waitForExistence(timeout: 5))
+    // Tap the empty space to the right of the load and rep controls.
+    let relativeY = (history.frame.midY + 65 - app.frame.minY) / app.frame.height
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: relativeY)).tap()
     let screenshot = XCTAttachment(screenshot: app.screenshot())
-    screenshot.name = "selected-set-border"
+    screenshot.name = "selected-exercise-tile"
     screenshot.lifetime = .keepAlways
     add(screenshot)
+    app.buttons["workout-exercise-menu"].tap()
+    XCTAssertTrue(
+      app.buttons["workout-exercise-menu-Barbell Back Squat"].label.contains("Current exercise"))
+    app.buttons["workout-exercise-menu-Bench Press"].tap()
 
-    second.tap()
+    // Selecting a card must leave its existing controls usable.
+    let firstSet = app.buttons.matching(
+      NSPredicate(format: "label == %@", "Complete Bench Press set 1")
+    ).firstMatch
+    XCTAssertTrue(firstSet.waitForExistence(timeout: 5))
+    firstSet.tap()
     XCTAssertTrue(
       app.buttons.matching(
-        NSPredicate(format: "label == %@", "Remove completed Bench Press set 2")
+        NSPredicate(format: "label == %@", "Remove completed Bench Press set 1")
       ).firstMatch.waitForExistence(timeout: 3))
-    XCTAssertEqual(first.value as? String, "Active set")
   }
 
   func testNewExerciseFormIsGuidedAndCaptureScreenshot() {
