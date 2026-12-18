@@ -10,6 +10,40 @@ final class WorkoutNavigationUITests: XCTestCase {
     app.launch()
   }
 
+  func testSetBorderSelectsWithoutCompleting() {
+    app.terminate()
+    app.launchArguments = [
+      "-basicWorkoutFixture", "-activeWorkoutFixture", "-activeWorkoutOnePersonFixture",
+      "-activeWorkoutNavigationFixture",
+    ]
+    app.launch()
+
+    let first = app.buttons.matching(
+      NSPredicate(format: "label == %@", "Complete Bench Press set 1")
+    ).firstMatch
+    let second = app.buttons.matching(
+      NSPredicate(format: "label == %@", "Complete Bench Press set 2")
+    ).firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 5))
+    XCTAssertTrue(second.exists)
+    second.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.5)).tap()
+    XCTAssertEqual(second.value as? String, "Active set")
+    XCTAssertEqual(first.label, "Complete Bench Press set 1")
+    XCTAssertEqual(second.label, "Complete Bench Press set 2")
+
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = "selected-set-border"
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+
+    second.tap()
+    XCTAssertTrue(
+      app.buttons.matching(
+        NSPredicate(format: "label == %@", "Remove completed Bench Press set 2")
+      ).firstMatch.waitForExistence(timeout: 3))
+    XCTAssertEqual(first.value as? String, "Active set")
+  }
+
   func testNewExerciseFormIsGuidedAndCaptureScreenshot() {
     app.tabBars.buttons["Exercises"].tap()
     let addButton = app.buttons["Custom exercise"]

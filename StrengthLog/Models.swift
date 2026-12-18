@@ -1044,6 +1044,8 @@ final class ExerciseLog {
 @Model
 final class ParticipantLog {
   var id: UUID
+  // Optional for lightweight migration of existing workout logs.
+  var selectedSetID: UUID?
   var participantName: String
   // Stable link to PersonProfile when the participant was created from a unique profile.
   // Optional so existing workout stores remain lightweight-migration safe.
@@ -1063,6 +1065,22 @@ final class ParticipantLog {
     sets.sorted { $0.sortOrder < $1.sortOrder }
   }
 
+  var activeSet: WorkoutSet? {
+    let available = orderedSets.filter { !$0.isSkipped }
+    return available.first(where: { $0.id == selectedSetID })
+      ?? available.first(where: { !$0.isCompleted })
+  }
+
+  var nextSetToComplete: WorkoutSet? {
+    if let activeSet, !activeSet.isCompleted { return activeSet }
+    return orderedSets.first(where: { !$0.isSkipped && !$0.isCompleted })
+  }
+
+  func selectSet(_ set: WorkoutSet) {
+    guard sets.contains(where: { $0.id == set.id }), !set.isSkipped else { return }
+    selectedSetID = set.id
+  }
+
   var canCompleteNextSet: Bool {
     orderedSets.allSatisfy(\.isCompleted)
   }
@@ -1078,7 +1096,7 @@ final class ParticipantLog {
   // Eligibility for the whole grid: one sort and two linear passes rather than a
   // sort plus prefix/suffix scan for every button.
   var completionToggleAvailability: [UUID: Bool] {
-    let ordered = orderedSets
+    let ordered = orderedSets.filter { !$0.isSkipped }
     var result: [UUID: Bool] = [:]
     var hasLaterCompleted = false
     for set in ordered.reversed() {
@@ -1090,12 +1108,14 @@ final class ParticipantLog {
       if !set.isCompleted { result[set.id] = allEarlierCompleted }
       allEarlierCompleted = allEarlierCompleted && set.isCompleted
     }
+    if let selectedSetID, result[selectedSetID] != nil { result[selectedSetID] = true }
     return result
   }
 
   func canToggleCompletion(of set: WorkoutSet) -> Bool {
-    let ordered = orderedSets
+    let ordered = orderedSets.filter { !$0.isSkipped }
     guard let index = ordered.firstIndex(where: { $0.id == set.id }) else { return false }
+    if selectedSetID == set.id { return true }
     if set.isCompleted {
       return !ordered.dropFirst(index + 1).contains(where: \.isCompleted)
     }
@@ -1105,6 +1125,7 @@ final class ParticipantLog {
   @discardableResult
   func toggleCompletion(of set: WorkoutSet) -> [WorkoutSet] {
     guard canToggleCompletion(of: set) else { return [] }
+    if selectedSetID == set.id { selectedSetID = nil }
     if !set.isCompleted {
       set.isCompleted = true
       set.isLeftCompleted = true
