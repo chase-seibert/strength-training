@@ -86,6 +86,19 @@ final class WorkoutNavigationUITests: XCTestCase {
     XCTAssertTrue(app.switches["apple-health-workout-export-toggle"].exists)
   }
 
+  func testSettingsShowSupportAndAboutLinks() {
+    app.tabBars.buttons["Settings"].tap()
+    for identifier in [
+      "rate-lift-chase", "settings-link-Send Feedback", "settings-link-Feature Requests",
+      "settings-link-Support Website", "settings-link-About Lift Chase",
+      "settings-link-Privacy Policy",
+    ] {
+      let row = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+      scrollToHittable(row)
+      XCTAssertTrue(row.isHittable, identifier)
+    }
+  }
+
   func testSettingsOffersOptionalTips() {
     app.tabBars.buttons["Settings"].tap()
     let tipLink = app.buttons["leave-a-tip"]

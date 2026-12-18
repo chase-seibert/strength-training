@@ -1,11 +1,13 @@
 import CloudKit
 import HealthKit
+import StoreKit
 import SwiftData
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+  @Environment(\.requestReview) private var requestReview
   @Environment(\.modelContext) private var context
   @Environment(AnalyticsClient.self) private var analyticsClient
   @Environment(HevyImportCoordinator.self) private var importCoordinator
@@ -131,15 +133,31 @@ struct SettingsView: View {
       }
       .listRowBackground(Theme.coachCard)
 
+      Section("Feedback & Support") {
+        Button {
+          requestReview()
+        } label: {
+          SettingsSupportRow(title: "Rate the App", icon: "star.fill", color: .yellow)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("rate-lift-chase")
+        supportLink("Send Feedback", icon: "envelope.fill", color: .red, url: LiftChaseLinks.email)
+        supportLink(
+          "Feature Requests", icon: "lightbulb.fill", color: .purple,
+          url: LiftChaseLinks.featureRequests)
+        supportLink(
+          "Support Website", icon: "safari.fill", color: .blue, url: LiftChaseLinks.support)
+      }
+      .listRowBackground(Theme.coachCard)
+
       Section("About") {
+        supportLink(
+          "About Lift Chase", icon: "info.circle.fill", color: .gray, url: LiftChaseLinks.about)
+        supportLink(
+          "Privacy Policy", icon: "doc.text.fill", color: .gray, url: LiftChaseLinks.privacy)
         LabeledContent("Catalog", value: "Free Exercise DB")
         LabeledContent("Exercises", value: "\(exerciseCount)")
         NavigationLink("Data source notes") { ResearchSummaryView() }
-        Link(
-          "Privacy Policy",
-          destination: URL(
-            string: "https://chase-seibert.github.io/strength-training/privacy.html")!
-        )
       }
       .listRowBackground(Theme.coachCard)
 
@@ -208,6 +226,14 @@ struct SettingsView: View {
           title: "Couldn’t Open CSV", message: error.localizedDescription)
       }
     }
+  }
+
+  private func supportLink(_ title: String, icon: String, color: Color, url: URL) -> some View {
+    Link(destination: url) {
+      SettingsSupportRow(title: title, icon: icon, color: color)
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("settings-link-\(title)")
   }
 
   private var exerciseCount: Int {
@@ -908,6 +934,50 @@ struct NewPersonSheet: View {
           }
         }
     }
+  }
+}
+
+private enum LiftChaseLinks {
+  static let email = URL(
+    string: "mailto:chase.seibert+liftchase@gmail.com?subject=Lift%20Chase%20Feedback")!
+  static let support = URL(
+    string: "https://chase-seibert.github.io/strength-training/support.html")!
+  static let about = URL(string: "https://chase-seibert.github.io/strength-training/about.html")!
+  static let privacy = URL(
+    string: "https://chase-seibert.github.io/strength-training/privacy.html")!
+  static let featureRequests: URL = {
+    var components = URLComponents(
+      string: "https://github.com/chase-seibert/strength-training/issues/new")!
+    components.queryItems = [
+      URLQueryItem(name: "title", value: "Feature request: "),
+      URLQueryItem(
+        name: "body", value: "## What would you like to see?\n\n## How would it help?\n"),
+    ]
+    return components.url!
+  }()
+}
+
+private struct SettingsSupportRow: View {
+  let title: String
+  let icon: String
+  let color: Color
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(systemName: icon)
+        .font(.system(size: 15, weight: .semibold))
+        .foregroundStyle(.white)
+        .frame(width: 30, height: 30)
+        .background(color, in: RoundedRectangle(cornerRadius: 7))
+        .accessibilityHidden(true)
+      Text(title).foregroundStyle(Theme.coachPrimaryText)
+      Spacer()
+      Image(systemName: "chevron.right")
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(Theme.coachSecondary)
+        .accessibilityHidden(true)
+    }
+    .contentShape(Rectangle())
   }
 }
 
