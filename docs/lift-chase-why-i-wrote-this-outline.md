@@ -38,6 +38,10 @@ How do you show everything needed to log one exercise for three people on one sc
 
 I also wanted to minimize the number of clicks in the main use case. For example, you can optionally complete a set for everyone in the workout at the same time. I'm pretty happy with where I landed.
 
+# Exercise Data and Images
+
+The exercise data and form images in Lift Chase come from the open-source [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) project. The project distributes the dataset under the [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/b0eed061e1c832b3ed815fbaa4b45b3cdc14df49/LICENSE.md). I use a compact version of the data and resized images so the catalog can stay on the phone and work offline. Thanks to the people who put that resource together.
+
 # What I Left Out
 
 Like most of the apps I build, I don't want people to have to create an account. I want them to be able to start using the app immediately. For a gym app in particular, I don't want to assume anyone has a good internet connection, whether that's Wi-Fi or cellular. At my gym, cell reception is poor and the Wi-Fi isn't reliable either. The app does log analytics to my private servers, but there's no network round trip that has to succeed for you to use its functionality.

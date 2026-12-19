@@ -38,7 +38,7 @@
         "exportedFileName": "app-store-03-parent-child-workout.png",
         "isAssociatedWithFailure": false,
         "suggestedHumanReadableName": "app-store-03-parent-child-workout.png",
-        "timestamp": 1797705368.687
+        "timestamp": 1797706607.815
       }
     ],
     "testIdentifier": "AppStoreScreenshotUITests/testCaptureParentAndChildActiveWorkout()",
@@ -53,7 +53,7 @@
         "exportedFileName": "app-store-05-multi-person-progress.png",
         "isAssociatedWithFailure": false,
         "suggestedHumanReadableName": "app-store-05-multi-person-progress.png",
-        "timestamp": 1794523862.693
+        "timestamp": 1797706615.887
       }
     ],
     "testIdentifier": "AppStoreScreenshotUITests/testCaptureProgressForMultiplePeople()",
