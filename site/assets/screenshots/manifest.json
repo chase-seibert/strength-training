@@ -38,7 +38,7 @@
         "exportedFileName": "app-store-03-parent-child-workout.png",
         "isAssociatedWithFailure": false,
         "suggestedHumanReadableName": "app-store-03-parent-child-workout.png",
-        "timestamp": 1794523854.424
+        "timestamp": 1797705368.687
       }
     ],
     "testIdentifier": "AppStoreScreenshotUITests/testCaptureParentAndChildActiveWorkout()",

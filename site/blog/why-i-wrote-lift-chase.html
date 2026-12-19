@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="How lifting with my sons led me to build a workout log for up to three people.">
+  <link rel="canonical" href="https://chase-seibert.github.io/strength-training/blog/why-i-wrote-lift-chase.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Why I Wrote Lift Chase">
+  <meta property="og:description" content="How lifting with my sons led me to build a workout log for up to three people.">
+  <meta property="og:url" content="https://chase-seibert.github.io/strength-training/blog/why-i-wrote-lift-chase.html">
+  <meta name="author" content="Chase Seibert"><meta property="article:published_time" content="2026-12-19">
+  <title>Why I Wrote Lift Chase | Lift Chase</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script defer src="../assets/analytics-config.js"></script>
+  <script defer src="../assets/analytics.js?v=2"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href=".././" aria-label="Lift Chase home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 14v12m6-17v22m14-22v22m6-17v12M13 20h14"/></svg></span><span>Lift Chase</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../#how-it-works">How it works</a>
+      <a href="../blog/" aria-current="page">Blog</a>
+      <a href="../privacy.html">Privacy</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap blog-main">
+    <article class="blog-article">
+      <a class="blog-back" href="./">← Back to Blog</a>
+      <p class="eyebrow">Behind Lift Chase</p>
+      <h1>Why I Wrote Lift Chase</h1>
+      <p class="post-meta">By Chase Seibert · <time datetime="2026-12-19">December 19, 2026</time></p>
+      <div class="post-body">
+        <h2>Finding a Way to Lift with My Sons</h2>
+        <p>As a father of twin boys, I&#x27;m always looking for things to do individually with each child. We have plenty of activities where we are all together, but building relationships one on one is also important. In the last year, one of my sons has become interested in lifting weights. I&#x27;ve been lifting for about a year myself, so I feel like I barely know what I&#x27;m doing. But I know enough to help him get started as long as we&#x27;re doing it together.</p>
+        <p>Besides making it fun, my primary concern is making sure we&#x27;re both doing things safely. I&#x27;ve been watching a lot of YouTube videos and trying to figure out which exercises are safe for his age. So far, we&#x27;ve been sticking to it consistently, and we&#x27;re both motivated by progressing and continuing to get stronger.</p>
+        <h2>Why Tracking Progress Matters to Me</h2>
+        <p>I&#x27;ve come to really value the sense of progression I get from tracking my exercises, the weight I&#x27;m lifting, and the reps I&#x27;m doing in each set. I&#x27;ve used a bunch of apps for this. For most of the last year, I landed on Hevy. I used it for basic exercise tracking. It has a whole social network component that I never got into or was especially interested in.</p>
+        <p>Tracking is useful for picking up right where we left off. If it&#x27;s been a week since our last arm session, I want to know what weight I used for bicep curls so I don&#x27;t go back to something that&#x27;s too easy, or advance too far to something with a higher risk of injury. I also love looking back at graphs of how far we have come over the last year.</p>
+        <figure class="post-figure"><img src="../assets/screenshots/app-store-05-multi-person-progress.png" alt="Lift Chase showing separate training volume lines for each person" loading="lazy"></figure>
+        <p>Besides tracking numbers, having an easy timer for rests between sets is something I&#x27;ve come to rely on for pacing the overall workout.</p>
+        <h2>The Problem with Tracking Two People</h2>
+        <p>When I started lifting with my son, I could keep tracking my own exercises, but how would I keep track of his? I wanted him to see his progress over time, too, as a source of motivation. He doesn&#x27;t have an iPhone. He&#x27;s too young to have his own phone. He could bring pen and paper to the gym, but he didn&#x27;t seem interested in doing that.</p>
+        <p>I tried keeping a notes file on my phone for him. I also tried running a separate weightlifting app just for his workouts. I&#x27;d be toggling back and forth while also doing the exercises myself. We&#x27;re doing exactly the same exercises at the same time, with different weights and reps depending on where we each are. What we really needed was one app to track the same set of exercises in parallel and keep track of both of our progressions.</p>
+        <h2>Building Lift Chase for Our Workouts</h2>
+        <p>I ended up building an app just for this. I&#x27;ve been having a lot of fun vibe coding apps recently and really putting my product manager hat on. I designed an app that did exactly what I wanted and called it Lift Chase. I&#x27;ve already put it in the App Store in case other folks want to try it.</p>
+        <p>This weight lifting app is a very specific use case. You can use it in single-player mode, but the reason it exists is to track strength exercises with more than one person at the same time. I&#x27;ve lifted with my other son, too, and sometimes all three of us work out at the same time. For any given workout, you can log for one to three people at once, with each person&#x27;s stats kept separately.</p>
+        <figure class="post-figure"><img src="../assets/screenshots/app-store-03-parent-child-workout.png" alt="Lift Chase active workout showing Dad and Mia logging a kettlebell exercise side by side" loading="lazy"></figure>
+        <p>Side note: I&#x27;ve been creating enough custom apps on my phone — six and counting — that naming them is surprisingly difficult. The solution I&#x27;ve come up with is to name them all going forward &quot;Something Chase&quot; as a way of making them both unique and easy to remember/distinguish. The first word of the name can then be very generic. I&#x27;m hoping this will also let me side-step any copyright issues, given that I&#x27;m using my own actual name in the titles.</p>
+        <h2>Designing One Screen for One to Three People</h2>
+        <p>How do you show everything needed to log one exercise for three people on one screen? I landed on a responsive multi-column view with one column per active person in the current exercise. You can quickly toggle extra people on and off. Fitting everything on the screen with usable tap targets was a challenge.</p>
+        <p>I also wanted to minimize the number of clicks in the main use case. For example, you can optionally complete a set for everyone in the workout at the same time. I&#x27;m pretty happy with where I landed.</p>
+        <h2>What I Left Out</h2>
+        <p>Like most of the apps I build, I don&#x27;t want people to have to create an account. I want them to be able to start using the app immediately. For a gym app in particular, I don&#x27;t want to assume anyone has a good internet connection, whether that&#x27;s Wi-Fi or cellular. At my gym, cell reception is poor and the Wi-Fi isn&#x27;t reliable either. The app does log analytics to my private servers, but there&#x27;s no network round trip that has to succeed for you to use its functionality.</p>
+        <p>I&#x27;ve also left out the social networking side of fitness apps. I can see how social features could help the app spread, and I understand they&#x27;re important to some people. For me, they distract from the main job of the exercise tracker. They also add a lot of complexity to the implementation, and especially to the interface and how the app is presented. That&#x27;s something I&#x27;ve left out for now.</p>
+        <h2>What Surprised Me About Building It</h2>
+        <p>I kept running into performance regressions, especially with smooth scrolling on the active workout screen. Sometimes just scrolling up and down with my thumb or tapping the button to move to the next exercise would lag. It clearly wasn&#x27;t running at 60 frames per second.</p>
+        <p>It was relatively hard to debug. The causes tended to be things like updating the data model constantly as the exercise timer ticked down. Sometimes there were so many controls on the screen that they seemed to be getting repainted every time instead of being cached properly.</p>
+        <p>The trick was getting the AI agent to reproduce the issue in a way it could understand. It struggled to capture useful performance metrics in the local simulator, so I deployed a developer-only feature to my physical phone. It temporarily records performance stats and uploads debug information. I put the agent in a loop where it could keep iterating on that information. Eventually I had a guardrail and a skill to help prevent the same regressions with every build release.</p>
+        <p>I&#x27;ve had the same experience with my other apps. Once you give the agent a reliable way to reproduce the problem, much like you would with a human engineer, fixing it can get really quick.</p>
+        <h2>What&#x27;s Next for Apple Watch</h2>
+        <p>I&#x27;m working on Apple Watch integration. My son doesn&#x27;t have an iPhone, but he does have an Apple Watch. I&#x27;m looking at ways to share workout data within an Apple family. Ideally, he could see his current exercise, reps, and sets, and maybe a cooldown timer on his watch. That way, we&#x27;d both be looking at the same information.</p>
+        <h2>An App I Built for Myself</h2>
+        <p>I don&#x27;t know how much traction to expect because it&#x27;s such a niche use case. One of the first App Store reviews said it seemed like a good idea, but the reviewer just wanted to use it in single-player mode. I thought that was pretty funny. I need to think about whether defaulting to multiple people is the right first-time experience.</p>
+        <p>For now, I&#x27;m planning to leave it in the store. It&#x27;s free, with an optional tipping mechanism for anyone who wants to leave a token of appreciation. I certainly don&#x27;t expect people to tip.</p>
+        <p>This is one of the apps I built and will keep maintaining simply because I want to use it regularly. We&#x27;ve used it for a few months while I&#x27;ve been building it and have logged 135 exercises already. I plan to keep using it.</p>
+        <h2>If You Want to Try It</h2>
+        <p>If you like it, let me know. You can log feature requests right in the app. They&#x27;ll go into GitHub, and I&#x27;ll take a look.</p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer wrap">
+    <a class="brand" href=".././"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 14v12m6-17v22m14-22v22m6-17v12M13 20h14"/></svg></span><span>Lift Chase</span></a>
+    <p>Strength training, made to share.</p>
+    <nav aria-label="Footer navigation"><a href="../about.html">About</a><a href="../blog/">Blog</a><a href="../support.html">Support</a><a href="../privacy.html">Privacy policy</a><a href="https://github.com/chase-seibert/strength-training">Project on GitHub</a></nav>
+    <small>© 2026 Chase Seibert</small>
+  </footer>
+</body>
+</html>

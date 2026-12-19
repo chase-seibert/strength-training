@@ -484,6 +484,10 @@
           let exercise = activeWorkout?.exercises.min(by: { $0.sortOrder < $1.sortOrder })
         {
           for (index, participant) in exercise.participants.enumerated() {
+            if usesParentChildAppStoreScreenshotFixture {
+              participant.measurement = participant.participantName == alex.name ? 44 : 8
+              for set in participant.sets { set.measurement = nil }
+            }
             guard let firstSet = participant.orderedSets.first else { continue }
             firstSet.isCompleted = index == 0
             firstSet.completedAt = index == 0 ? .now : nil

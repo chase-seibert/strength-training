@@ -8,6 +8,18 @@ Preview locally from the repository root:
 make site-serve
 ```
 
+## Blog posts
+
+The blog index is `blog/index.html`. Each post is a separate HTML file in
+`blog/`, with its own URL. Add new entries to the index in reverse publication
+date order. Use a `<time datetime="YYYY-MM-DD">` element on the index and
+article, and update the article's title, description, canonical URL, and social
+metadata. Shared blog styles live in `assets/site.css`.
+
+The first post is based on `../docs/lift-chase-why-i-wrote-this-outline.md`.
+The site copy includes minor spelling corrections. Update the HTML when editing
+the published article, since the site serves the HTML directly.
+
 The site is not published by this preview command. The repository's GitHub Pages workflow publishes the contents of `site/` after Pages is enabled with GitHub Actions as its source.
 
 ## Google Analytics provisioning checklist
