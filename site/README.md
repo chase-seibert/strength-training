@@ -16,6 +16,9 @@ date order. Use a `<time datetime="YYYY-MM-DD">` element on the index and
 article, and update the article's title, description, canonical URL, and social
 metadata. Shared blog styles live in `assets/site.css`.
 
+Update `sitemap.xml` when adding or removing public pages. Use the published
+URL and a trailing slash for directory indexes.
+
 The first post is based on `../docs/lift-chase-why-i-wrote-this-outline.md`.
 The site copy includes minor spelling corrections. Update the HTML when editing
 the published article, since the site serves the HTML directly.
