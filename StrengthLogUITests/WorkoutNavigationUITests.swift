@@ -2267,7 +2267,7 @@ final class AppStoreScreenshotUITests: XCTestCase {
     launch([
       "-basicWorkoutFixture", "-appStoreScreenshotFixture",
       "-parentChildAppStoreScreenshotFixture", "-activeWorkoutFixture",
-      "-activeWorkoutTwoPersonFixture", "-appAppearance", "dark",
+      "-activeWorkoutTwoPersonFixture",
     ])
 
     XCTAssertTrue(app.buttons["participant-picker-Dad"].waitForExistence(timeout: 10))
@@ -2307,7 +2307,7 @@ final class AppStoreScreenshotUITests: XCTestCase {
   func testCaptureProgressForMultiplePeople() {
     launch([
       "-basicWorkoutFixture", "-appStoreScreenshotFixture",
-      "-disableProgressCoachingSection", "-appAppearance", "dark",
+      "-disableProgressCoachingSection",
     ])
     app.tabBars.buttons["Progress"].tap()
 
@@ -2319,7 +2319,7 @@ final class AppStoreScreenshotUITests: XCTestCase {
   }
 
   private func launch(_ arguments: [String]) {
-    app.launchArguments = arguments
+    app.launchArguments = arguments + ["-appAppearance", "dark"]
     app.launch()
   }
 

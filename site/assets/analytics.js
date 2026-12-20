@@ -32,6 +32,16 @@
   if (!disabled) start();
   else window["ga-disable-" + id] = true;
 
+  document.addEventListener("click", (event) => {
+    const link = event.target?.closest?.("a.app-store-link");
+    if (!link || disabled || !active || typeof window.gtag !== "function") return;
+    window.gtag("event", "app_store_click", {
+      send_to: id,
+      placement: link.dataset.placement || "unknown",
+      transport_type: "beacon"
+    });
+  });
+
   const footer = document.querySelector(".site-footer");
   if (!footer) return;
   const settings = document.createElement("button");

@@ -25,7 +25,7 @@ DEVICE_ID ?= 00008150-000E41422E40401C
 WATCH_DEVICE_ID := 00008310-000A18983C40E01E
 DEVELOPMENT_TEAM ?= 96NAC4VTEN
 
-.PHONY: metal-setup watch-build watch-deploy confetti-ui-test lift-coach-ui-test workout-profile workout-profile-graph rep-counting-ui-test exercise-unit-ui-test exercise-timer-ui-test cross-routine-history-ui-test pr-sticker-ui-test app-store-screenshots site-serve progress-widget-check setup build run format lint test catalog-check exercise-images-check bundle-exercise-images hevy-import-check sim-build sim-launch workout-navigation-ui-test active-workout-regression-ui-test active-workout-performance-ui-test phone-build phone-install phone-launch phone-deploy clean
+.PHONY: metal-setup watch-build watch-deploy confetti-ui-test lift-coach-ui-test workout-profile workout-profile-graph rep-counting-ui-test exercise-unit-ui-test exercise-timer-ui-test cross-routine-history-ui-test pr-sticker-ui-test app-store-screenshots site-serve site-analytics-test progress-widget-check setup build run format lint test catalog-check exercise-images-check bundle-exercise-images hevy-import-check sim-build sim-launch workout-navigation-ui-test active-workout-regression-ui-test active-workout-performance-ui-test phone-build phone-install phone-launch phone-deploy clean
 
 setup: catalog-check exercise-images-check
 
@@ -221,6 +221,9 @@ app-store-screenshots:
 
 site-serve:
 	python3 -m http.server 4173 --directory site
+
+site-analytics-test:
+	node --test scripts/test-site-analytics.cjs
 
 pr-sticker-ui-test:
 	xcodebuild \

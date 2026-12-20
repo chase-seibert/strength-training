@@ -2,6 +2,9 @@
 
 The static homepage and privacy policy are served directly from this directory. The simulator screenshot PNGs in `assets/screenshots/` are the unmodified masters used on the pages and intended for the App Store listing.
 
+Capture iPhone screenshots in Dark appearance using `make app-store-screenshots`.
+The screenshot UI test launch helper selects Dark for every capture.
+
 Preview locally from the repository root:
 
 ```sh
@@ -35,5 +38,11 @@ The site is not published by this preview command. The repository's GitHub Pages
 - [ ] Review the website privacy notice and applicable consent requirements before publishing. The site loads Google’s tag by default and offers a footer control to disable it. Previous opt-outs are respected.
 - [ ] Preview with `make site-serve`, then publish through the GitHub Pages workflow. Confirm the tag loads by default, and check GA4 Realtime after visiting the published site. Google notes collection may take up to 30 minutes to start.
 - [ ] Verify the footer opt-out, page navigation and the correct property in Realtime. Avoid sending personal information or sensitive workout data to Google.
+
+The download buttons send `app_store_click` with a `placement` of `hero` or
+`closing` when website analytics is enabled. In GA4, open Admin → Data display
+→ Events and mark `app_store_click` as a key event. Verify it in Realtime after
+clicking a button. This measures App Store visits initiated from the site, not
+completed installations. Run `make site-analytics-test` for the local tests.
 
 Google’s [GA4 setup guide](https://support.google.com/analytics/answer/14183469) explains property and web stream creation. This integration measures the website only; it does not change the iOS app’s analytics.

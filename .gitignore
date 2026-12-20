@@ -25,3 +25,6 @@ Config/AnalyticsConfig.local.xcconfig
 # Local editor settings
 .idea/
 .vscode/
+
+# Downloaded marketing assets
+.local/mako-assets/
