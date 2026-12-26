@@ -357,6 +357,7 @@
               alexMeasurement: 150, alexReps: [7, 6], jordanMeasurement: 90,
               jordanReps: [11]))
         } else if usesUncompletedHistory {
+          workoutHistory.removeAll { $0.routineID == basicRoutine.id }
           workoutHistory.append(
             crossRoutineSession(
               exerciseID: benchPress.id, name: benchPress.name,
@@ -375,6 +376,18 @@
               startedAt: now.addingTimeInterval(-10), alexMeasurement: 140,
               alexReps: [6, 5], jordanMeasurement: 85, jordanReps: [12],
               includesJordan: false))
+          workoutHistory.append(
+            crossRoutineSession(
+              exerciseID: benchPress.id, name: benchPress.name,
+              startedAt: now.addingTimeInterval(-5), alexMeasurement: 160,
+              alexReps: [15, 14], jordanMeasurement: 100, jordanReps: [13],
+              setsCompleted: false))
+          let workoutWithoutJordan = crossRoutineSession(
+            exerciseID: benchPress.id, name: benchPress.name,
+            startedAt: now.addingTimeInterval(-3), alexMeasurement: 140,
+            alexReps: [], jordanMeasurement: 200, jordanReps: [20])
+          workoutWithoutJordan.participantNames = [alex.name]
+          workoutHistory.append(workoutWithoutJordan)
           // A different master exercise with the same display name must not win by recency.
           workoutHistory.append(
             crossRoutineSession(

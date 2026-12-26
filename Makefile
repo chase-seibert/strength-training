@@ -283,6 +283,7 @@ cross-routine-history-ui-test:
 	  -only-testing:StrengthLogUITests/WorkoutNavigationUITests/testLoadAndRepValuesHighlightWhenChangedFromLatestExerciseHistory \
 	  -only-testing:StrengthLogUITests/WorkoutNavigationUITests/testLegacyIDLessExerciseHistorySeedsAcrossRoutines \
 	  -only-testing:StrengthLogUITests/WorkoutNavigationUITests/testCrossRoutineHistoryWithoutCompletedSetsUsesDefaults \
+	  -only-testing:StrengthLogUITests/WorkoutNavigationUITests/testWorkoutEditsCarryToTheSameExerciseInAnotherRoutine \
 	  test
 
 active-workout-regression-ui-test:

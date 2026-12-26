@@ -459,6 +459,39 @@ final class WorkoutNavigationUITests: XCTestCase {
     XCTAssertFalse(app.textFields["base-reps-value-Alex-updated"].exists)
   }
 
+  func testWorkoutEditsCarryToTheSameExerciseInAnotherRoutine() {
+    app.terminate()
+    app.launchArguments = [
+      "-basicWorkoutFixture", "-crossRoutineHistoryFixture", "-activeWorkoutFixture",
+      "-activeWorkoutOnePersonFixture",
+    ]
+    app.launch()
+
+    let weight = app.textFields["Pounds for Alex"]
+    XCTAssertTrue(weight.waitForExistence(timeout: 5))
+    XCTAssertEqual(weight.value as? String, "140")
+    app.buttons["measurement-plus-Alex"].tap()
+    app.buttons["base-reps-plus-Alex"].tap()
+    app.buttons["participant-set-Alex-1"].tap()
+    app.buttons["Complete Workout"].tap()
+    XCTAssertTrue(app.staticTexts["Workout complete"].waitForExistence(timeout: 5))
+    app.buttons["workout-celebration-done"].tap()
+
+    let lowerBody = app.buttons["start-routine-Lower Body"]
+    XCTAssertTrue(lowerBody.waitForExistence(timeout: 5))
+    lowerBody.tap()
+    let exerciseMenu = app.buttons["workout-exercise-menu"]
+    XCTAssertTrue(exerciseMenu.waitForExistence(timeout: 5))
+    exerciseMenu.tap()
+    app.buttons["workout-exercise-menu-Bench Press"].tap()
+
+    let bench = app.cells.containing(.button, identifier: "exercise-details-Bench Press").firstMatch
+    let benchWeight = bench.textFields["Pounds for Alex"]
+    XCTAssertTrue(benchWeight.waitForExistence(timeout: 5))
+    XCTAssertEqual(benchWeight.value as? String, "145")
+    XCTAssertEqual(bench.textFields["Base reps for Alex"].value as? String, "7")
+  }
+
   func testLegacyIDLessExerciseHistorySeedsAcrossRoutines() {
     app.terminate()
     app.launchArguments = [

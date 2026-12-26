@@ -1025,18 +1025,12 @@ enum WorkoutSessionStarter {
     source: String = "home",
     analytics: AnalyticsClient = .shared
   ) -> WorkoutSession? {
-    if let activeSession = sessions.first(where: \.isActive) {
+    if let activeSession = sessions.first(where: { $0.isActive && $0.deletedAt == nil }) {
       return activeSession
     }
 
     let orderedPeople = PersonProfile.ordered(people)
-    let orderedHistory =
-      sessions
-      .filter { $0.deletedAt == nil }
-      .sorted { lhs, rhs in
-        if lhs.startedAt != rhs.startedAt { return lhs.startedAt > rhs.startedAt }
-        return lhs.id.uuidString > rhs.id.uuidString
-      }
+    let orderedHistory = WorkoutExerciseHistory.orderedSessions(sessions)
     let routineHistory = orderedHistory.filter { $0.routineID == routine.id }
     let lastNames = routineHistory.first?.participantNames ?? routine.configuredParticipantNames
     let lastKeys = Set(lastNames.map { $0.lowercased() })
@@ -1060,28 +1054,28 @@ enum WorkoutSessionStarter {
             $0.name.caseInsensitiveCompare(item.exerciseName) == .orderedSame
           })
           : nil)
-      let exerciseHistory = orderedHistory.filter { session in
-        session.exercises.contains { matches($0, item) }
-      }
-      let previousExercise = exerciseHistory.lazy.flatMap(\.exercises).first {
-        matches($0, item)
-      }
-      let participantLogs = knownNames.map {
-        participantLog(
-          for: $0, exercise: item, history: exerciseHistory,
+      let exerciseID = master?.id ?? item.exerciseID
+      let entries = WorkoutExerciseHistory.entries(
+        exerciseID: exerciseID, exerciseName: item.exerciseName, in: orderedHistory)
+      let participantLogs = knownNames.map { name in
+        let profiles = profilesByName[name.lowercased()]
+        return WorkoutExerciseHistory.seedParticipant(
+          name: name, personID: profiles?.count == 1 ? profiles?.first?.id : nil,
           defaultTarget: master?.defaultTarget ?? WorkoutPreferences.defaultReps,
-          personID: profilesByName[$0.lowercased()]?.count == 1
-            ? profilesByName[$0.lowercased()]?.first?.id : nil)
+          entries: entries,
+          legacy: item.prescriptions.first {
+            $0.participantName.caseInsensitiveCompare(name) == .orderedSame
+          })
       }
       equalizeSetCounts(participantLogs)
       return ExerciseLog(
-        exerciseID: master?.id ?? item.exerciseID,
+        exerciseID: exerciseID,
         exerciseName: item.exerciseName,
         unit: unit(for: item, catalog: catalog),
         sortOrder: item.sortOrder,
         participants: participantLogs,
         notes: item.notes,
-        isBilateral: previousExercise?.isBilateral ?? false)
+        isBilateral: entries.first?.exercise.isBilateral ?? false)
     }
 
     let session = WorkoutSession(
@@ -1132,64 +1126,6 @@ enum WorkoutSessionStarter {
         $0.name.caseInsensitiveCompare(item.exerciseName) == .orderedSame
       })?.unit
       ?? item.legacyUnit
-  }
-
-  private static func participantLog(
-    for name: String, exercise: RoutineExercise, history: [WorkoutSession], defaultTarget: Int,
-    personID: UUID?
-  ) -> ParticipantLog {
-    let previous = history.lazy
-      .flatMap(\.exercises)
-      .filter {
-        matches($0, exercise)
-      }
-      .flatMap(\.participants)
-      .first {
-        $0.participantName.caseInsensitiveCompare(name) == .orderedSame
-      }
-    if let previous {
-      let completedSets = previous.sets
-        .filter { $0.isCompleted && !$0.isSkipped }
-        .sorted(by: { $0.sortOrder < $1.sortOrder })
-      return ParticipantLog(
-        participantName: name, measurement: previous.measurement,
-        sets: completedSets.isEmpty
-          ? (0..<WorkoutPreferences.defaultSets).map {
-            WorkoutSet(sortOrder: $0, reps: defaultTarget)
-          }
-          : completedSets.enumerated().map { index, set in
-            WorkoutSet(
-              sortOrder: index, reps: set.reps, measurement: set.measurement,
-              distanceMiles: set.distanceMiles, durationSeconds: set.durationSeconds, rpe: set.rpe,
-              setType: set.setTypeRaw, leftReps: set.leftReps, rightReps: set.rightReps,
-              isLeftCompleted: false, isRightCompleted: false)
-          },
-        personID: previous.personID ?? personID)
-    }
-    if let legacy = exercise.prescriptions.first(where: {
-      $0.participantName.caseInsensitiveCompare(name) == .orderedSame
-    }) {
-      return ParticipantLog(
-        participantName: name,
-        measurement: legacy.measurement,
-        sets: legacy.sets.sorted(by: { $0.sortOrder < $1.sortOrder }).map {
-          WorkoutSet(sortOrder: $0.sortOrder, reps: $0.reps)
-        },
-        personID: personID)
-    }
-    return ParticipantLog(
-      participantName: name, measurement: 0,
-      sets: (0..<WorkoutPreferences.defaultSets).map {
-        WorkoutSet(sortOrder: $0, reps: defaultTarget)
-      },
-      personID: personID)
-  }
-
-  private static func matches(_ log: ExerciseLog, _ exercise: RoutineExercise) -> Bool {
-    if let exerciseID = exercise.exerciseID {
-      if let logExerciseID = log.exerciseID { return exerciseID == logExerciseID }
-    }
-    return log.exerciseName.caseInsensitiveCompare(exercise.exerciseName) == .orderedSame
   }
 
   private static func equalizeSetCounts(_ participants: [ParticipantLog]) {

@@ -1274,56 +1274,115 @@ struct ExerciseValueBaseline {
 }
 
 enum WorkoutExerciseHistory {
+  struct Entry {
+    let session: WorkoutSession
+    let exercise: ExerciseLog
+  }
+
+  private struct ParticipantEntry {
+    let exercise: ExerciseLog
+    let participant: ParticipantLog
+    let completedSets: [WorkoutSet]
+  }
+
+  static func orderedSessions(_ history: [WorkoutSession]) -> [WorkoutSession] {
+    history.filter { !$0.isActive && $0.deletedAt == nil }.sorted { lhs, rhs in
+      if lhs.startedAt != rhs.startedAt { return lhs.startedAt > rhs.startedAt }
+      return lhs.id.uuidString > rhs.id.uuidString
+    }
+  }
+
+  static func entries(
+    exerciseID: UUID?, exerciseName: String, in orderedSessions: [WorkoutSession]
+  ) -> [Entry] {
+    orderedSessions.flatMap { session in
+      session.exercises.compactMap { log in
+        let matches: Bool
+        if let exerciseID, let logID = log.exerciseID {
+          matches = exerciseID == logID
+        } else {
+          matches = log.exerciseName.caseInsensitiveCompare(exerciseName) == .orderedSame
+        }
+        return matches ? Entry(session: session, exercise: log) : nil
+      }
+    }
+  }
+
+  private static func latestParticipant(
+    name: String, personID: UUID?, entries: [Entry]
+  ) -> ParticipantEntry? {
+    var latestWithoutCompletedSets: ParticipantEntry?
+    for entry in entries {
+      guard
+        let participant = entry.exercise.participants.first(where: {
+          guard entry.session.isParticipantActive($0.participantName) else { return false }
+          if let personID, let previousID = $0.personID { return personID == previousID }
+          return $0.participantName.caseInsensitiveCompare(name) == .orderedSame
+        })
+      else { continue }
+
+      let completedSets = participant.orderedSets.filter { $0.isCompleted && !$0.isSkipped }
+      let match = ParticipantEntry(
+        exercise: entry.exercise, participant: participant, completedSets: completedSets)
+      if !completedSets.isEmpty { return match }
+      if latestWithoutCompletedSets == nil { latestWithoutCompletedSets = match }
+    }
+    return latestWithoutCompletedSets
+  }
+
+  static func seedParticipant(
+    name: String, personID: UUID?, defaultTarget: Int, entries: [Entry],
+    legacy: Prescription?
+  ) -> ParticipantLog {
+    let previous = latestParticipant(name: name, personID: personID, entries: entries)
+    let sets: [WorkoutSet]
+    if let previous, !previous.completedSets.isEmpty {
+      sets = previous.completedSets.enumerated().map { index, set in
+        WorkoutSet(
+          sortOrder: index, reps: set.reps, measurement: set.measurement,
+          distanceMiles: set.distanceMiles, durationSeconds: set.durationSeconds, rpe: set.rpe,
+          setType: set.setTypeRaw, leftReps: set.leftReps, rightReps: set.rightReps)
+      }
+    } else if previous == nil, let legacy {
+      sets = legacy.sets.sorted { $0.sortOrder < $1.sortOrder }.map {
+        WorkoutSet(sortOrder: $0.sortOrder, reps: $0.reps)
+      }
+    } else {
+      sets = (0..<WorkoutPreferences.defaultSets).map {
+        WorkoutSet(sortOrder: $0, reps: defaultTarget)
+      }
+    }
+    return ParticipantLog(
+      participantName: name,
+      measurement: previous?.participant.measurement ?? legacy?.measurement ?? 0,
+      sets: sets, personID: personID ?? previous?.participant.personID)
+  }
+
   static func valueBaselines(
     for exercise: ExerciseLog, in currentSession: WorkoutSession,
     history: [WorkoutSession]
   ) -> [String: ExerciseValueBaseline] {
-    let priorSessions =
-      history
-      .filter {
-        $0.id != currentSession.id && $0.deletedAt == nil && !$0.isActive
-          && $0.startedAt <= currentSession.startedAt
-      }
-      .sorted { lhs, rhs in
-        if lhs.startedAt != rhs.startedAt { return lhs.startedAt > rhs.startedAt }
-        return lhs.id.uuidString > rhs.id.uuidString
-      }
+    let priorHistory = history.filter {
+      $0.id != currentSession.id && $0.startedAt <= currentSession.startedAt
+    }
+    let entries = entries(
+      exerciseID: exercise.exerciseID, exerciseName: exercise.exerciseName,
+      in: orderedSessions(priorHistory))
 
     var result: [String: ExerciseValueBaseline] = [:]
     for participant in exercise.participants {
       let key = participant.participantName.lowercased()
       guard result[key] == nil,
-        let baseline = priorSessions.lazy.compactMap({ session -> ExerciseValueBaseline? in
-          guard
-            session.isParticipantActive(participant.participantName),
-            let previousExercise = session.exercises.first(where: {
-              matches(exercise, $0)
-            }),
-            let previousParticipant = previousExercise.participants.first(where: {
-              $0.participantName.caseInsensitiveCompare(participant.participantName) == .orderedSame
-            })
-          else { return nil }
-
-          let completedSets = previousParticipant.orderedSets.filter {
-            $0.isCompleted && !$0.isSkipped
-          }
-          guard !completedSets.isEmpty else { return nil }
-          return ExerciseValueBaseline(
-            unit: previousExercise.unit,
-            measurement: previousParticipant.measurement,
-            setTargets: completedSets.map { $0.target(for: previousExercise.unit) })
-        }).first
+        let previous = latestParticipant(
+          name: participant.participantName, personID: participant.personID, entries: entries),
+        !previous.completedSets.isEmpty
       else { continue }
-      result[key] = baseline
+      let unit = previous.exercise.unit
+      result[key] = ExerciseValueBaseline(
+        unit: unit, measurement: previous.participant.measurement,
+        setTargets: previous.completedSets.map { $0.target(for: unit) })
     }
     return result
-  }
-
-  private static func matches(_ current: ExerciseLog, _ previous: ExerciseLog) -> Bool {
-    if let currentID = current.exerciseID, let previousID = previous.exerciseID {
-      return currentID == previousID
-    }
-    return current.exerciseName.caseInsensitiveCompare(previous.exerciseName) == .orderedSame
   }
 }
 
