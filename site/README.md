@@ -11,10 +11,11 @@ Preview locally from the repository root:
 make site-serve
 ```
 
-The free web workout log is served at `/workout/`. The browser stores names,
-routines, active workouts, history, and appearance in local storage. To check
+The homepage sends visitors to `/try/` before they continue to the free workout
+log at `/workout/`. The browser stores names, routines, active workouts, history,
+and appearance in local storage. To check
 the starter routines, set logging, participant changes, and countdowns, run
-`make site-workout-test`. The nine starter exercise thumbnails are copied from
+`make site-workout-test`. Starter exercise thumbnails are copied from
 the iPhone app’s bundled exercise images.
 
 ## Blog posts
@@ -45,8 +46,8 @@ The site is not published by this preview command. The repository's GitHub Pages
 - [ ] Preview with `make site-serve`, then publish through the GitHub Pages workflow. Confirm the tag loads by default, and check GA4 Realtime after visiting the published site. Google notes collection may take up to 30 minutes to start.
 - [ ] Verify the footer opt-out, page navigation and the correct property in Realtime. Avoid sending personal information or sensitive workout data to Google.
 
-The download buttons send `app_store_click` with a `placement` of `hero` or
-`closing` when website analytics is enabled. In GA4, open Admin → Data display
+The download buttons send `app_store_click` with a `placement` of `hero`,
+`closing`, or `web_interstitial` when website analytics is enabled. In GA4, open Admin → Data display
 → Events and mark `app_store_click` as a key event. Verify it in Realtime after
 clicking a button. This measures App Store visits initiated from the site, not
 completed installations. Run `make site-analytics-test` for the local tests.

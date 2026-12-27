@@ -4,25 +4,69 @@ import test from 'node:test';
 import {
   completeWorkout, createState, createWorkout, restRemaining, toggleSet, visiblePeople,
   togglePerson, nextSetIndex, resizeSets, setBaseValue, stepLoad, createExerciseTimer,
-  finishTimedSets, workoutSeconds,
+  finishTimedSets, workoutSeconds, upgradeStarterDefaults,
 } from '../site/assets/workout-state.mjs';
 
-test('first visit uses the iOS starter templates, three people, and two minutes of rest', () => {
-  const models = readFileSync(new URL('../StrengthLog/Models.swift', import.meta.url), 'utf8');
-  const template = models.split('struct StarterRoutineTemplate: Identifiable {')[1].split('func makeRoutine()')[0];
+test('new routines have five catalog exercises, two sets, and two minutes of rest', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../StrengthLog/Resources/exercise-catalog.json', import.meta.url), 'utf8'));
   const units = { pounds: 'lb', repetitions: 'reps', seconds: 'sec' };
-  const expected = Array.from(template.matchAll(/id: "([^"]+)",\s+name: "([^"]+)"([\s\S]*?)(?=StarterRoutineTemplate\(|$)/g),
-    ([, id, name, body]) => ({
-      id, name,
-      exercises: Array.from(body.matchAll(/name: "([^"]+)", unit: \.(\w+), setCount: (\d+), target: (\d+)/g),
-        ([, name, unit, sets, target]) => ({ name, unit: units[unit], setCount: Number(sets), target: Number(target) })),
-    }));
+  const catalogUnits = new Map(catalog.map(exercise => [exercise.name, units[exercise.unit]]));
   const state = createState();
-  assert.equal(expected.length, 3);
-  assert.deepEqual(state.routines.map(({ id, name, exercises }) => ({ id, name, exercises })), expected);
-  assert.ok(state.routines.every(routine => routine.restSeconds === 120));
+  assert.deepEqual(state.routines.map(routine => routine.name), ['Upper Body', 'Lower Body', 'Core']);
+  for (const routine of state.routines) {
+    assert.equal(routine.restSeconds, 120);
+    assert.equal(new Set(routine.exercises.map(exercise => exercise.name)).size, 5);
+    for (const exercise of routine.exercises) {
+      assert.equal(exercise.unit, catalogUnits.get(exercise.name), exercise.name);
+      assert.equal(exercise.setCount, 2);
+    }
+  }
   assert.deepEqual(state.people.map(person => person.name), ['Dad', 'Mom', 'Child 1']);
-  assert.deepEqual(state.selected, state.people.map(person => person.id));
+  assert.deepEqual(state.selected, ['dad', 'child-1']);
+});
+
+test('weights seed separately for each person and Mom joins only when selected', () => {
+  const state = createState();
+  for (const routine of state.routines) {
+    state.active = createWorkout(state, routine);
+    assert.deepEqual(visiblePeople(state.active).map(person => person.id), ['dad', 'child-1']);
+    togglePerson(state, 'mom');
+    assert.deepEqual(state.selected, ['dad', 'child-1']);
+    for (const exercise of state.active.exercises) {
+      const [dad, child, mom] = exercise.logs;
+      assert.ok(exercise.logs.every(sets => sets.length === 2));
+      assert.ok(child.every(set => set.load === 0));
+      if (exercise.unit === 'lb') {
+        assert.ok(dad[0].load > mom[0].load && mom[0].load > 0, exercise.name);
+        assert.equal(dad[0].load, dad[1].load);
+        assert.equal(mom[0].load, mom[1].load);
+      }
+    }
+  }
+});
+
+test('the upgrade replaces untouched defaults and preserves edits and workout records', () => {
+  const previous = createState();
+  delete previous.starterRevision;
+  previous.selected = ['dad', 'mom', 'child-1'];
+  for (const routine of previous.routines) {
+    routine.exercises = routine.exercises.slice(0, 3).map(exercise => ({ ...exercise, setCount: 3 }));
+  }
+  previous.routines[1].restSeconds = 180;
+  previous.routines.push({ name: 'Custom', exercises: [{ name: 'Custom exercise', setCount: 4 }] });
+  previous.active = createWorkout(previous, previous.routines[0]);
+  toggleSet(previous.active, previous.active.exercises[0], 0, 0);
+  previous.history.push(completeWorkout(previous.active));
+  const upgraded = upgradeStarterDefaults(previous);
+  assert.deepEqual(upgraded.routines.map(routine => routine.exercises.length), [5, 3, 5, 1]);
+  assert.deepEqual(upgraded.selected, ['dad', 'child-1']);
+  assert.deepEqual(upgraded.routines[1], previous.routines[1]);
+  assert.deepEqual(upgraded.routines[3], previous.routines[3]);
+  assert.deepEqual(upgraded.active, previous.active);
+  assert.deepEqual(upgraded.history, previous.history);
+  assert.equal(upgradeStarterDefaults(upgraded), upgraded);
+  previous.selected = ['mom'];
+  assert.deepEqual(upgradeStarterDefaults(previous).selected, ['mom']);
 });
 
 test('logging a set restarts the countdown and the deadline survives serialization', () => {
@@ -79,6 +123,7 @@ test('the shared set grid logs in order and preserves completed measurements dur
   assert.equal(toggleSet(workout, exercise, 0, 2), false);
   setBaseValue(sets, 'load', 32.5);
   assert.equal(toggleSet(workout, exercise, 0, 0), true);
+  resizeSets(exercise, 1);
   sets[2].target = 6;
   sets[2].customTarget = true;
   setBaseValue(sets, 'target', 12);
@@ -102,7 +147,7 @@ test('switching the active crew preserves individual logs and the shared set cou
   resizeSets(exercise, 1);
   toggleSet(workout, exercise, 0, 0);
   togglePerson(state, 'mom');
-  assert.deepEqual(exercise.logs.map(sets => sets.length), [4, 4]);
+  assert.deepEqual(exercise.logs.map(sets => sets.length), [3, 3]);
   togglePerson(state, 'dad');
   assert.deepEqual(visiblePeople(workout).map(person => person.id), ['mom']);
   assert.equal(completeWorkout(workout).exercises[0].logs[0].length, 1);

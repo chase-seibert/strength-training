@@ -1,24 +1,55 @@
 export const storageKey = 'lift-chase.workout.v1';
 export const defaultRestSeconds = 120;
+export const defaultSetCount = 2;
+const starterRevision = 2;
+const defaultSelected = ['dad', 'child-1'];
+const previousSelected = ['dad', 'mom', 'child-1'];
 
-// Exercise order, units, sets, and targets follow StarterRoutineTemplate in Models.swift.
+// The first three entries match the original web routines for the upgrade below.
 const starters = [
   ['upper-body', 'Upper Body', 'coral', [
-    ['Dumbbell Bench Press', 'lb', 3, 10],
-    ['Seated Cable Rows', 'lb', 3, 10],
-    ['Dumbbell Shoulder Press', 'lb', 3, 10],
+    ['Dumbbell Bench Press', 'lb', 10],
+    ['Seated Cable Rows', 'lb', 10],
+    ['Dumbbell Shoulder Press', 'lb', 10],
+    ['Incline Push-Up', 'reps', 8],
+    ['Dumbbell Bicep Curl', 'lb', 10],
   ]],
   ['lower-body', 'Lower Body', 'blue', [
-    ['Barbell Squat', 'lb', 3, 8],
-    ['Romanian Deadlift', 'lb', 3, 8],
-    ['Leg Press', 'lb', 3, 10],
+    ['Barbell Squat', 'lb', 8],
+    ['Romanian Deadlift', 'lb', 8],
+    ['Leg Press', 'lb', 10],
+    ['Dumbbell Step Ups', 'lb', 8],
+    ['Standing Dumbbell Calf Raise', 'lb', 12],
   ]],
   ['core', 'Core', 'mint', [
-    ['Plank', 'sec', 3, 60],
-    ['Cable Crunch', 'lb', 3, 12],
-    ['Hanging Leg Raise', 'reps', 3, 10],
+    ['Plank', 'sec', 60],
+    ['Cable Crunch', 'lb', 12],
+    ['Hanging Leg Raise', 'reps', 10],
+    ['Dead Bug', 'reps', 8],
+    ['Side Bridge', 'reps', 8],
   ]],
 ];
+
+// Editable starting entries in pounds. A child starts with no added load.
+const starterLoads = new Map([
+  ['Dumbbell Bench Press', { dad: 15, mom: 10 }],
+  ['Seated Cable Rows', { dad: 25, mom: 15 }],
+  ['Dumbbell Shoulder Press', { dad: 10, mom: 5 }],
+  ['Dumbbell Bicep Curl', { dad: 10, mom: 5 }],
+  ['Barbell Squat', { dad: 15, mom: 10 }],
+  ['Romanian Deadlift', { dad: 20, mom: 10 }],
+  ['Leg Press', { dad: 25, mom: 15 }],
+  ['Dumbbell Step Ups', { dad: 10, mom: 5 }],
+  ['Standing Dumbbell Calf Raise', { dad: 10, mom: 5 }],
+  ['Cable Crunch', { dad: 15, mom: 10 }],
+]);
+
+function starterRoutine([id, name, color, exercises]) {
+  return {
+    id, name, color, restSeconds: defaultRestSeconds,
+    exercises: exercises.map(([name, unit, target]) => ({ name, unit, target, setCount: defaultSetCount })),
+  };
+}
 
 export function createState() {
   const people = [
@@ -27,15 +58,32 @@ export function createState() {
     { id: 'child-1', name: 'Child 1', color: 'mint' },
   ];
   return {
+    starterRevision,
     people,
-    selected: people.map(person => person.id),
-    routines: starters.map(([id, name, color, exercises]) => ({
-      id, name, color, restSeconds: defaultRestSeconds,
-      exercises: exercises.map(([name, unit, setCount, target]) => ({ name, unit, setCount, target })),
-    })),
+    selected: [...defaultSelected],
+    routines: starters.map(starterRoutine),
     active: null,
     history: [],
   };
+}
+
+export function upgradeStarterDefaults(state) {
+  if (state.starterRevision >= starterRevision) return state;
+  const routines = state.routines.map(routine => {
+    const starter = starters.find(([id]) => id === routine.id);
+    if (!starter) return routine;
+    const [, name, color, exercises] = starter;
+    if (routine.name !== name || routine.color !== color || routine.restSeconds !== defaultRestSeconds || routine.exercises.length !== 3) {
+      return routine;
+    }
+    const unchanged = routine.exercises.every((exercise, index) => {
+      const [name, unit, target] = exercises[index];
+      return exercise.name === name && exercise.unit === unit && exercise.target === target && exercise.setCount === 3;
+    });
+    return unchanged ? starterRoutine(starter) : routine;
+  });
+  const hadDefaultCrew = state.selected.length === previousSelected.length && state.selected.every((id, index) => id === previousSelected[index]);
+  return { ...state, routines, starterRevision, selected: hadDefaultCrew ? [...defaultSelected] : state.selected };
 }
 
 export function createWorkout(state, routine, now = Date.now()) {
@@ -61,9 +109,10 @@ export function createWorkout(state, routine, now = Date.now()) {
 
 function plannedSets(history, exercise, person, count) {
   const previous = lastSets(history, exercise, person);
+  const load = exercise.unit === 'lb' ? starterLoads.get(exercise.name)?.[person.id] ?? 0 : 0;
   return Array.from({ length: count }, (_, index) => {
     const prior = previous.at(index) ?? previous.at(-1);
-    return { target: prior?.target ?? exercise.target ?? 8, load: prior?.load ?? 0, done: false };
+    return { target: prior?.target ?? exercise.target ?? 8, load: prior?.load ?? load, done: false };
   });
 }
 

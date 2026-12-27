@@ -46,10 +46,17 @@ h3 { font-size: clamp(1.75rem, 3vw, 2.45rem); font-weight: 800; }
 .hero h1 em { color: var(--coral); font-style: normal; }
 .hero-lede { max-width: 600px; margin: 24px 0 0; color: #555b57; font-size: clamp(1.08rem, 1.7vw, 1.25rem); line-height: 1.65; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 28px; }
-.web-app-link { display: inline-flex; align-items: center; gap: 9px; min-height: 50px; padding: 8px 15px; border-radius: 10px; background: #a52f20; color: white; font-weight: 750; text-decoration: none; }
-.web-app-link:hover { background: #842418; }
+.web-app-link { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 8px 14px; border: 1px solid #d3d0c8; border-radius: 10px; background: transparent; color: var(--ink); font-size: .94rem; font-weight: 700; text-decoration: none; }
+.web-app-link:hover { border-color: var(--ink); background: var(--paper); }
 .app-store-link { display: inline-flex; width: 150px; max-width: 100%; }
 .app-store-link img { display: block; width: 100%; height: auto; }
+.web-intro { width: min(830px, calc(100% - 32px)); margin: clamp(12px, 4vw, 42px) auto 65px; padding: clamp(24px, 6vw, 60px); border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
+.web-intro h1 { max-width: 12ch; font-size: clamp(2.45rem, 6vw, 4.05rem); }
+.web-intro .hero-lede { margin-top: 14px; }
+.web-benefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 27px 0 0; padding: 0; list-style: none; }
+.web-benefits li { padding: 13px 0 0; border-top: 1px solid var(--line); }
+.web-benefits h2 { font-size: 1.13rem; letter-spacing: -.025em; line-height: 1.25; }
+.web-benefits p { margin: 5px 0 0; color: var(--muted); font-size: .93rem; line-height: 1.48; }
 .hero-proof { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 22px 34px; margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line); }
 .hero-proof div { display: grid; gap: 2px; }
 .hero-proof strong { font-family: "Avenir Next", sans-serif; font-size: 1.4rem; letter-spacing: -.06em; }
@@ -154,6 +161,12 @@ h3 { font-size: clamp(1.75rem, 3vw, 2.45rem); font-weight: 800; }
   .policy-lede { font-size: 1rem; }
   .policy-layout { grid-template-columns: 1fr; gap: 28px; padding: 23px 19px; border-radius: 22px; }
   .policy-toc { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .web-intro .hero-lede { line-height: 1.45; }
+  .web-intro .hero-actions { gap: 10px; margin-top: 20px; }
+  .web-benefits { grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+  .web-benefits li { padding-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }

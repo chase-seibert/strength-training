@@ -1,7 +1,7 @@
 import {
   storageKey, defaultRestSeconds, createState, createWorkout, restRemaining, toggleSet, completeWorkout,
   visiblePeople, togglePerson, nextSetIndex, baseSet, setBaseValue, stepLoad, resizeSets, workoutSeconds,
-  createExerciseTimer, finishTimedSets,
+  createExerciseTimer, finishTimedSets, defaultSetCount, upgradeStarterDefaults,
 } from './workout-state.mjs';
 
 const screen = document.querySelector('#screen');
@@ -23,6 +23,8 @@ let lastAnnouncedRest = null;
 const starterImages = new Set([
   'Dumbbell_Bench_Press', 'Seated_Cable_Rows', 'Dumbbell_Shoulder_Press', 'Barbell_Squat',
   'Romanian_Deadlift', 'Leg_Press', 'Plank', 'Cable_Crunch', 'Hanging_Leg_Raise',
+  'Incline_Push-Up', 'Dumbbell_Bicep_Curl', 'Dumbbell_Step_Ups', 'Standing_Dumbbell_Calf_Raise',
+  'Dead_Bug', 'Side_Bridge',
 ]);
 
 function showWarning(message) {
@@ -37,7 +39,7 @@ function load() {
     if (![saved.people, saved.selected, saved.routines, saved.history].every(Array.isArray)) {
       throw new Error('Invalid workout data');
     }
-    state = saved;
+    state = upgradeStarterDefaults(saved);
     stored = serialized;
     showWarning('');
   } catch {
@@ -239,7 +241,8 @@ function countSets(exercise) {
 }
 
 function activeWorkout(workout) {
-  const people = visiblePeople(workout);
+  const order = state.people.map(person => person.id);
+  const people = visiblePeople(workout).sort((left, right) => order.indexOf(left.id) - order.indexOf(right.id));
   return `<div class="workout-toolbar">
     <div class="workout-toolbar-row">
       <button class="round-button toolbar-button" data-action="close-workout" aria-label="Close workout">‹</button>
@@ -408,7 +411,7 @@ function editorActions(saveLabel = 'Save') {
   return `<div class="dialog-actions"><button type="button" class="button quiet" data-action="close-editor">Cancel</button><button class="button primary">${saveLabel}</button></div>`;
 }
 
-function exerciseFields(exercise = { name: '', unit: 'lb', setCount: 3, target: 8 }) {
+function exerciseFields(exercise = { name: '', unit: 'lb', setCount: defaultSetCount, target: 8 }) {
   return `<fieldset class="exercise-fields"><legend>Exercise</legend>
     <label>Name<input name="exercise" required maxlength="80" value="${escape(exercise.name)}"></label>
     <div class="exercise-options">
