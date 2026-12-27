@@ -225,6 +225,10 @@ site-serve:
 site-analytics-test:
 	node --test scripts/test-site-analytics.cjs
 
+.PHONY: site-workout-test
+site-workout-test:
+	node --test scripts/test-site-workout.mjs
+
 pr-sticker-ui-test:
 	xcodebuild \
 	  -project $(PROJECT) \

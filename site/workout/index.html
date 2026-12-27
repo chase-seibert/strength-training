@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="Log strength workouts for up to three people with the free Lift Chase web app. Your workout history is saved in this browser.">
+  <title>Lift Chase | Free Workout Log</title>
+  <link rel="canonical" href="https://chase-seibert.github.io/strength-training/workout/">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/workout.css">
+  <script type="module" src="../assets/workout.mjs"></script>
+</head>
+<body class="workout-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../" aria-label="Lift Chase home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 14v12m6-17v22m14-22v22m6-17v12M13 20h14"/></svg></span>
+      <span>Lift Chase</span>
+    </a>
+    <nav aria-label="Workout navigation">
+      <button type="button" data-view="workout" aria-current="page">Workout</button>
+      <button type="button" data-view="history">History</button>
+    </nav>
+  </header>
+  <main class="wrap workout-main" id="main">
+    <p id="storage-warning" class="storage-warning" role="alert" hidden></p>
+    <p id="announcement" class="visually-hidden" role="status"></p>
+    <div id="screen"></div>
+    <noscript><p>Enable JavaScript to log your workouts.</p></noscript>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title"></dialog>
+  <footer class="wrap workout-footer">
+    <span>Your workouts are saved in this browser.</span>
+    <a href="../privacy.html#local-data">Privacy policy</a>
+  </footer>
+</body>
+</html>

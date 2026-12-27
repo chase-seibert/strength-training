@@ -11,6 +11,10 @@ Preview locally from the repository root:
 make site-serve
 ```
 
+The free web workout log is served at `/workout/`. The browser stores names,
+routines, active workouts, and history in local storage. To check the starter
+routines, set logging, and rest timer logic, run `make site-workout-test`.
+
 ## Blog posts
 
 The blog index is `blog/index.html`. Each post is a separate HTML file in
