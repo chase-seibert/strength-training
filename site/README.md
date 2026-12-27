@@ -12,8 +12,10 @@ make site-serve
 ```
 
 The free web workout log is served at `/workout/`. The browser stores names,
-routines, active workouts, and history in local storage. To check the starter
-routines, set logging, and rest timer logic, run `make site-workout-test`.
+routines, active workouts, history, and appearance in local storage. To check
+the starter routines, set logging, participant changes, and countdowns, run
+`make site-workout-test`. The nine starter exercise thumbnails are copied from
+the iPhone app’s bundled exercise images.
 
 ## Blog posts
 

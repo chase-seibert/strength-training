@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { completeWorkout, createState, createWorkout, restRemaining, toggleSet } from '../site/assets/workout-state.mjs';
+import {
+  completeWorkout, createState, createWorkout, restRemaining, toggleSet, visiblePeople,
+  togglePerson, nextSetIndex, resizeSets, setBaseValue, stepLoad, createExerciseTimer,
+  finishTimedSets, workoutSeconds,
+} from '../site/assets/workout-state.mjs';
 
 test('first visit uses the iOS starter templates, three people, and two minutes of rest', () => {
   const models = readFileSync(new URL('../StrengthLog/Models.swift', import.meta.url), 'utf8');
@@ -65,4 +69,62 @@ test('routines can disable the rest countdown', () => {
   const workout = createWorkout(state, { ...state.routines[0], restSeconds: 0 });
   toggleSet(workout, workout.exercises[0], 0, 0);
   assert.equal(workout.restUntil, null);
+});
+
+test('the shared set grid logs in order and preserves completed measurements during edits', () => {
+  const state = createState();
+  const workout = createWorkout(state, state.routines[0]);
+  const exercise = workout.exercises[0];
+  const sets = exercise.logs[0];
+  assert.equal(toggleSet(workout, exercise, 0, 2), false);
+  setBaseValue(sets, 'load', 32.5);
+  assert.equal(toggleSet(workout, exercise, 0, 0), true);
+  sets[2].target = 6;
+  sets[2].customTarget = true;
+  setBaseValue(sets, 'target', 12);
+  setBaseValue(sets, 'load', stepLoad(32.5, 'lb', 1));
+  assert.deepEqual(sets.map(set => [set.target, set.load]), [[10, 32.5], [12, 35], [6, 35]]);
+  resizeSets(exercise, 1);
+  assert.ok(exercise.logs.every(log => log.length === 4));
+  assert.equal(sets.at(-1).target, 6);
+  assert.equal(nextSetIndex(sets), 1);
+  assert.equal(toggleSet(workout, exercise, 0, 1), true);
+  assert.equal(toggleSet(workout, exercise, 0, 0), false);
+});
+
+test('switching the active crew preserves individual logs and the shared set count', () => {
+  const state = createState();
+  state.selected = ['dad'];
+  state.active = createWorkout(state, state.routines[0]);
+  const workout = state.active;
+  const exercise = workout.exercises[0];
+  delete workout.visible; // The first web release stored only the selected people.
+  resizeSets(exercise, 1);
+  toggleSet(workout, exercise, 0, 0);
+  togglePerson(state, 'mom');
+  assert.deepEqual(exercise.logs.map(sets => sets.length), [4, 4]);
+  togglePerson(state, 'dad');
+  assert.deepEqual(visiblePeople(workout).map(person => person.id), ['mom']);
+  assert.equal(completeWorkout(workout).exercises[0].logs[0].length, 1);
+  togglePerson(state, 'dad');
+  assert.equal(exercise.logs[0][0].done, true);
+});
+
+test('an expired timed set completes once and starts rest at the recorded deadline', () => {
+  const state = createState();
+  const workout = createWorkout(state, state.routines[2], 1000);
+  const [plank] = workout.exercises;
+  plank.logs[1][0].target = 40;
+  assert.equal(createExerciseTimer(workout, 0, 2000), null);
+  plank.logs[1][0].target = 60;
+  workout.exerciseTimer = createExerciseTimer(workout, 0, 2000);
+  assert.equal(workout.exerciseTimer.readyAt, 7000);
+  assert.equal(workout.exerciseTimer.endsAt, 67000);
+  finishTimedSets(workout, 66000);
+  assert.equal(plank.logs[0][0].done, false);
+  finishTimedSets(workout, 69000);
+  finishTimedSets(workout, 70000);
+  assert.ok(plank.logs.every(sets => nextSetIndex(sets) === 1));
+  assert.equal(restRemaining(workout, 70000), 117);
+  assert.equal(workoutSeconds(completeWorkout(workout, 70000)), 66);
 });

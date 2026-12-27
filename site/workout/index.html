@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#010a31">
   <meta name="description" content="Log strength workouts for up to three people with the free Lift Chase web app. Your workout history is saved in this browser.">
   <title>Lift Chase | Free Workout Log</title>
   <link rel="canonical" href="https://chase-seibert.github.io/strength-training/workout/">
@@ -18,10 +18,6 @@
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 14v12m6-17v22m14-22v22m6-17v12M13 20h14"/></svg></span>
       <span>Lift Chase</span>
     </a>
-    <nav aria-label="Workout navigation">
-      <button type="button" data-view="workout" aria-current="page">Workout</button>
-      <button type="button" data-view="history">History</button>
-    </nav>
   </header>
   <main class="wrap workout-main" id="main">
     <p id="storage-warning" class="storage-warning" role="alert" hidden></p>
@@ -34,5 +30,11 @@
     <span>Your workouts are saved in this browser.</span>
     <a href="../privacy.html#local-data">Privacy policy</a>
   </footer>
+  <nav class="app-tabs" aria-label="Lift Chase">
+    <button type="button" data-view="workout" aria-current="page"><span class="dumbbell-icon" aria-hidden="true"></span>Workout</button>
+    <button type="button" data-view="routines"><span aria-hidden="true">▤</span>Routines</button>
+    <button type="button" data-view="progress"><span aria-hidden="true">▥</span>Progress</button>
+    <button type="button" data-view="settings"><span aria-hidden="true">⚙</span>Settings</button>
+  </nav>
 </body>
 </html>
