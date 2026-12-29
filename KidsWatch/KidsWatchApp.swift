@@ -14,6 +14,7 @@ struct KidsWatchApp: App {
     WindowGroup {
       KidsWatchHomeView()
         .environmentObject(model)
+        .modifier(InvitationAlertModifier(delegate: delegate))
         .task {
           model.applyPairedPhoneContext(KidsWatchConnectivityDelegate.shared.currentPhoneContext)
           await model.refresh()
@@ -25,6 +26,9 @@ struct KidsWatchApp: App {
         .onReceive(NotificationCenter.default.publisher(for: .kidsWatchCloudChanged)) { _ in
           Task { await model.refresh() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .kidsWatchShareAccepted)) { _ in
+          Task { await model.useSharedWorkouts() }
+        }
         .onChange(of: scenePhase) { _, phase in
           if phase == .active { Task { await model.refresh() } }
         }
@@ -32,7 +36,41 @@ struct KidsWatchApp: App {
   }
 }
 
-final class KidsWatchApplicationDelegate: NSObject, WKApplicationDelegate {
+private struct InvitationAlertModifier: ViewModifier {
+  @ObservedObject var delegate: KidsWatchApplicationDelegate
+
+  func body(content: Content) -> some View {
+    content.alert(item: $delegate.invitationAlert) { invitation in
+      Alert(title: Text(invitation.title), message: Text(invitation.message))
+    }
+  }
+}
+
+final class KidsWatchApplicationDelegate: NSObject, WKApplicationDelegate, ObservableObject {
+  struct InvitationAlert: Identifiable {
+    let id = UUID()
+    let title: String
+    let message: String
+  }
+
+  @Published var invitationAlert: InvitationAlert?
+
+  func userDidAcceptCloudKitShare(with cloudKitShareMetadata: CKShare.Metadata) {
+    Task { @MainActor in
+      do {
+        let container = CKContainer(identifier: "iCloud.com.cseibert.StrengthLog")
+        _ = try await container.accept(cloudKitShareMetadata)
+        UserDefaults.standard.set(true, forKey: KidsWatchModel.sharedWorkoutsKey)
+        NotificationCenter.default.post(name: .kidsWatchShareAccepted, object: nil)
+        invitationAlert = InvitationAlert(
+          title: "Invitation accepted", message: "Your shared workouts will appear here.")
+      } catch {
+        NSLog("Unable to accept Watch workout share: %@", error.localizedDescription)
+        invitationAlert = InvitationAlert(
+          title: "Couldn’t accept invitation", message: error.localizedDescription)
+      }
+    }
+  }
   func applicationDidFinishLaunching() {
     WKApplication.shared().registerForRemoteNotifications()
     KidsWatchConnectivityDelegate.shared.activate()
@@ -65,6 +103,7 @@ final class KidsWatchApplicationDelegate: NSObject, WKApplicationDelegate {
 
 extension Notification.Name {
   fileprivate static let kidsWatchCloudChanged = Notification.Name("kidsWatchCloudChanged")
+  fileprivate static let kidsWatchShareAccepted = Notification.Name("kidsWatchShareAccepted")
   fileprivate static let pairedPhoneWorkoutChanged = Notification.Name("pairedPhoneWorkoutChanged")
 }
 
@@ -142,6 +181,7 @@ private final class KidsWatchConnectivityDelegate: NSObject, WCSessionDelegate {
 
 @MainActor
 final class KidsWatchModel: ObservableObject {
+  static let sharedWorkoutsKey = "kidsWatchUsesSharedWorkouts"
   private let cachedSnapshotKey = "kidsWatchLastSharedSnapshot"
   private let cachedProgressKey = "kidsWatchLastProgressSnapshot"
   @Published private(set) var snapshot: KidsWatchSnapshot?
@@ -231,7 +271,13 @@ final class KidsWatchModel: ObservableObject {
     }
   }
 
+  func useSharedWorkouts() async {
+    isUsingPairedPhone = false
+    await refresh()
+  }
+
   func applyPairedPhoneContext(_ context: [String: Any]) {
+    guard !UserDefaults.standard.bool(forKey: Self.sharedWorkoutsKey) else { return }
     guard context["command"] as? String != "completeSetForEveryone" else { return }
     guard context["source"] as? String == "pairedPhone" else { return }
     isUsingPairedPhone = true

@@ -607,6 +607,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lift Chase";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.cseibert.StrengthLog;
+				INFOPLIST_FILE = KidsWatch/Info.plist;
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKWatchOnly = NO;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
@@ -633,6 +634,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lift Chase";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.cseibert.StrengthLog;
+				INFOPLIST_FILE = KidsWatch/Info.plist;
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKWatchOnly = NO;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;

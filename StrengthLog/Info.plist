@@ -4,6 +4,8 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>CKSharingSupported</key>
+	<true/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Lift Chase checks whether you’ve allowed it to save completed workouts to Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
