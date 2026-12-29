@@ -26,6 +26,10 @@ date order. Use a `<time datetime="YYYY-MM-DD">` element on the index and
 article, and update the article's title, description, canonical URL, and social
 metadata. Shared blog styles live in `assets/site.css`.
 
+Public pages use `assets/images/lift-chase-social.jpg` as their default social
+preview. Use the absolute published image URL and declare the image dimensions
+and alt text in the page's Open Graph tags.
+
 Update `sitemap.xml` when adding or removing public pages. Use the published
 URL and a trailing slash for directory indexes.
 
